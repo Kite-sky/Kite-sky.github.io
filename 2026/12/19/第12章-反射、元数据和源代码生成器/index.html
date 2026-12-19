@@ -1,0 +1,512 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>第12章-反射、元数据和源代码生成器 | 断了线的风筝</title><meta name="author" content="断了线的风筝"><meta name="copyright" content="断了线的风筝"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="参考：掌握C#：深入理解特性（Attributes）与反射（Reflection）的妙用 - 程序员胡大圣 - 博客园 参考：C# 特性（Attribute） | 菜鸟教程 参考：C# 反射（Reflection） | 菜鸟教程 参考：C# 进阶 -反射（Reflection） - 予我心安A3 - 博客园 12.1 在运行期间检查代码和动态编程略 12.2 自定义特性⚠️特性本质：继承 Syst">
+<meta property="og:type" content="article">
+<meta property="og:title" content="第12章-反射、元数据和源代码生成器">
+<meta property="og:url" content="https://kite-sky.github.io/2026/12/19/%E7%AC%AC12%E7%AB%A0-%E5%8F%8D%E5%B0%84%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E5%92%8C%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8/index.html">
+<meta property="og:site_name" content="断了线的风筝">
+<meta property="og:description" content="参考：掌握C#：深入理解特性（Attributes）与反射（Reflection）的妙用 - 程序员胡大圣 - 博客园 参考：C# 特性（Attribute） | 菜鸟教程 参考：C# 反射（Reflection） | 菜鸟教程 参考：C# 进阶 -反射（Reflection） - 予我心安A3 - 博客园 12.1 在运行期间检查代码和动态编程略 12.2 自定义特性⚠️特性本质：继承 Syst">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://kite-sky.github.io/img/avatar.png">
+<meta property="article:published_time" content="2026-12-18T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-19T06:33:21.539Z">
+<meta property="article:author" content="断了线的风筝">
+<meta property="article:tag" content="博客,NET,WPF,上位机,通信">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kite-sky.github.io/img/avatar.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "第12章-反射、元数据和源代码生成器",
+  "url": "https://kite-sky.github.io/2026/12/19/%E7%AC%AC12%E7%AB%A0-%E5%8F%8D%E5%B0%84%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E5%92%8C%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8/",
+  "image": "https://kite-sky.github.io/img/avatar.png",
+  "datePublished": "2026-12-18T16:00:00.000Z",
+  "dateModified": "2026-12-19T06:33:21.539Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "断了线的风筝",
+      "url": "https://kite-sky.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://kite-sky.github.io/2026/12/19/%E7%AC%AC12%E7%AB%A0-%E5%8F%8D%E5%B0%84%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E5%92%8C%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.1.260810"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '第12章-反射、元数据和源代码生成器',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css?v=3"><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="断了线的风筝" type="application/atom+xml">
+</head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">10</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/background.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">断了线的风筝</span></a><a class="nav-page-title" href="/"><span class="site-name">第12章-反射、元数据和源代码生成器</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">第12章-反射、元数据和源代码生成器</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-19T06:33:21.539Z" title="更新于 2026-12-19 14:33:21">2026-12-19</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/C-%E5%9F%BA%E7%A1%80/">C#基础</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2507</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>11 分钟</span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/hxjcore/p/17891244.html">掌握C#：深入理解特性（Attributes）与反射（Reflection）的妙用 - 程序员胡大圣 - 博客园</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://www.runoob.com/csharp/csharp-attribute.html">C# 特性（Attribute） | 菜鸟教程</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://www.runoob.com/csharp/csharp-reflection.html">C# 反射（Reflection） | 菜鸟教程</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/yuwoxinanA3/p/18529235#">C# 进阶 -反射（Reflection） - 予我心安A3 - 博客园</a></p>
+<h1 id="12-1-在运行期间检查代码和动态编程"><a href="#12-1-在运行期间检查代码和动态编程" class="headerlink" title="12.1 在运行期间检查代码和动态编程"></a>12.1 在运行期间检查代码和动态编程</h1><p>略</p>
+<h1 id="12-2-自定义特性"><a href="#12-2-自定义特性" class="headerlink" title="12.2 自定义特性"></a>12.2 自定义特性</h1><p>⚠️特性本质：<strong>继承 <code>System.Attribute</code> 的类</strong>，给类型、方法、属性、参数等附加元数据；编译时保存，运行时通过反射读取，本身不会自动执行逻辑。</p>
+<h2 id="元数据"><a href="#元数据" class="headerlink" title="元数据"></a>元数据</h2><p>元数据就是描述程序 &#x2F; 数据本身的信息。</p>
+<p> <strong>.NET 中的元数据</strong><br>编译成 dll&#x2F;exe 时，会同时生成两部分：</p>
+<ol>
+<li>IL 中间代码：将来要执行的指令</li>
+<li>元数据表：记录类型、成员、引用、自定义特性等描述信息</li>
+</ol>
+<p>反射（<code>typeof</code> &#x2F; <code>GetCustomAttribute</code>）本质就是读取这份元数据。</p>
+<h2 id="12-2-1-基础规则"><a href="#12-2-1-基础规则" class="headerlink" title="12.2.1 基础规则"></a>12.2.1 基础规则</h2><ul>
+<li>命名惯例：以 <code>Attribute</code> 结尾，使用时可以省略后缀（<code>MyAttrAttribute</code> → <code>[MyAttr]</code>）</li>
+<li>必须标记 <code>[AttributeUsage]</code>，用来限制该特性能贴在哪些目标上、是否可重复、是否继承</li>
+<li>构造函数参数：<strong>位置参数（编译时必须传）</strong>；属性是命名参数（可选）</li>
+</ul>
+<h2 id="12-2-2-AttributeUsage"><a href="#12-2-2-AttributeUsage" class="headerlink" title="12.2.2 AttributeUsage"></a>12.2.2 AttributeUsage</h2><table>
+<thead>
+<tr>
+<th>成员</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ValidOn</code></td>
+<td>目标：<code>AttributeTargets.Class</code> &#x2F; <code>Method</code> &#x2F; <code>Property</code> &#x2F; <code>Field</code> &#x2F; <code>Parameter</code> 等</td>
+</tr>
+<tr>
+<td><code>AllowMultiple</code></td>
+<td><code>true</code>：同一个地方可以多次标注这个特性</td>
+</tr>
+<tr>
+<td><code>Inherited</code></td>
+<td><code>true</code>：子类可以继承父类上的这个特性</td>
+</tr>
+</tbody></table>
+<h2 id="12-2-3-完整示例"><a href="#12-2-3-完整示例" class="headerlink" title="12.2.3 完整示例"></a>12.2.3 完整示例</h2><figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 自定义特性</span></span><br><span class="line">[<span class="meta">AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = false, Inherited = true)</span>]</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">RemarkAttribute</span> : <span class="title">Attribute</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// 位置参数</span></span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Info &#123; <span class="keyword">get</span>; &#125;</span><br><span class="line">    <span class="comment">// 命名参数</span></span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Sort &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">RemarkAttribute</span>(<span class="params"><span class="built_in">string</span> info</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        Info = info;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用</span></span><br><span class="line">[<span class="meta">Remark(<span class="string">&quot;测试类&quot;</span>, Sort = 2)</span>]</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">DemoClass</span></span><br><span class="line">&#123;</span><br><span class="line">    [<span class="meta">Remark(<span class="string">&quot;测试方法&quot;</span>)</span>]</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Test</span>()</span> &#123; &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 反射读取</span></span><br><span class="line"><span class="keyword">var</span> type = <span class="keyword">typeof</span>(DemoClass); </span><br><span class="line"><span class="keyword">var</span> classAttr = type.GetCustomAttribute&lt;RemarkAttribute&gt;(); </span><br><span class="line"><span class="keyword">if</span> (classAttr != <span class="literal">null</span>) </span><br><span class="line">&#123; </span><br><span class="line">	Console.WriteLine(classAttr.Info); </span><br><span class="line">	Console.WriteLine(classAttr.Sort); </span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h2 id="12-2-4-使用场景"><a href="#12-2-4-使用场景" class="headerlink" title="12.2.4 使用场景"></a>12.2.4 使用场景</h2><ul>
+<li>标记权限、路由、数据库映射、备注</li>
+<li>框架自动扫描、自动注册、校验、序列化规则</li>
+<li>类似 <code>[Obsolete]</code>、自定义校验标记</li>
+</ul>
+<h1 id="12-3-使用反射"><a href="#12-3-使用反射" class="headerlink" title="12.3 使用反射"></a>12.3 使用反射</h1><p>运行时读取程序集元数据，动态获取类型、成员信息，动态创建实例、读写属性、调用方法、读取自定义特性。 命名空间：<code>System.Reflection</code></p>
+<h2 id="12-3-1-获取-Type（类型对象，反射起点）"><a href="#12-3-1-获取-Type（类型对象，反射起点）" class="headerlink" title="12.3.1 获取 Type（类型对象，反射起点）"></a>12.3.1 获取 Type（类型对象，反射起点）</h2><p>三种方式</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 方式1：编译期已知类型，typeof，最常用</span></span><br><span class="line">Type t1 = <span class="keyword">typeof</span>(User);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 方式2：对象实例上拿，适合未知类型</span></span><br><span class="line"><span class="keyword">var</span> u = <span class="keyword">new</span> User();</span><br><span class="line">Type t2 = u.GetType();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 方式3：字符串名称加载（需要程序集，慎用）</span></span><br><span class="line">Type t3 = Type.GetType(<span class="string">&quot;MyDemo.User&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<h2 id="12-3-2-从-Type-拿到各类成员"><a href="#12-3-2-从-Type-拿到各类成员" class="headerlink" title="12.3.2 从 Type 拿到各类成员"></a>12.3.2 从 Type 拿到各类成员</h2><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>GetConstructor()</code> &#x2F; <code>GetConstructors()</code></td>
+<td>获取构造函数</td>
+</tr>
+<tr>
+<td><code>GetMethod()</code> &#x2F; <code>GetMethods()</code></td>
+<td>获取方法</td>
+</tr>
+<tr>
+<td><code>GetProperty()</code> &#x2F; <code>GetProperties()</code></td>
+<td>获取属性</td>
+</tr>
+<tr>
+<td><code>GetField()</code> &#x2F; <code>GetFields()</code></td>
+<td>获取字段</td>
+</tr>
+<tr>
+<td><code>GetCustomAttribute&lt;T&gt;()</code> &#x2F; <code>GetCustomAttributes()</code></td>
+<td>获取自定义特性</td>
+</tr>
+<tr>
+<td><strong>重载参数</strong>：<code>BindingFlags</code> 用来控制是否拿私有、静态成员 常用标记：</td>
+<td></td>
+</tr>
+</tbody></table>
+<ul>
+<li><code>BindingFlags.Public | BindingFlags.Instance</code> 公开实例成员（默认）</li>
+<li><code>BindingFlags.NonPublic | BindingFlags.Instance</code> 私有实例</li>
+<li><code>BindingFlags.Static</code> 静态成员</li>
+</ul>
+<p><strong>示例</strong>：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line">Type t = <span class="keyword">typeof</span>(User);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 获取公开属性</span></span><br><span class="line">PropertyInfo prop = t.GetProperty(<span class="string">&quot;Id&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 获取公开方法</span></span><br><span class="line">MethodInfo method = t.GetMethod(<span class="string">&quot;SayHello&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 获取私有字段（需要 BindingFlags）</span></span><br><span class="line">FieldInfo field = t.GetField(<span class="string">&quot;_name&quot;</span>, BindingFlags.NonPublic | BindingFlags.Instance);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 读取自定义特性</span></span><br><span class="line"><span class="keyword">var</span> attr = t.GetCustomAttribute&lt;RemarkAttribute&gt;();</span><br></pre></td></tr></table></figure>
+
+<h2 id="12-3-3-动态创建实例"><a href="#12-3-3-动态创建实例" class="headerlink" title="12.3.3 动态创建实例"></a>12.3.3 动态创建实例</h2><ol>
+<li><strong>使用构造器 <code>ConstructorInfo</code></strong></li>
+</ol>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Type t = <span class="keyword">typeof</span>(User);</span><br><span class="line">ConstructorInfo ctor = t.GetConstructor(<span class="keyword">new</span>[] &#123; <span class="keyword">typeof</span>(<span class="built_in">int</span>), <span class="keyword">typeof</span>(<span class="built_in">string</span>) &#125;);</span><br><span class="line"><span class="built_in">object</span> userObj = ctor.Invoke(<span class="keyword">new</span> <span class="built_in">object</span>[] &#123; <span class="number">1</span>, <span class="string">&quot;张三&quot;</span> &#125;);</span><br></pre></td></tr></table></figure>
+
+<ol start="2">
+<li><strong><code>Activator.CreateInstance</code>（简便写法）</strong></li>
+</ol>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">object</span> userObj = Activator.CreateInstance(<span class="keyword">typeof</span>(User), <span class="number">1</span>, <span class="string">&quot;张三&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<ol start="3">
+<li><strong><code>Assembly.CreateInstance</code>（指定程序集）</strong></li>
+</ol>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Assembly asm = Assembly.GetExecutingAssembly();</span><br><span class="line"><span class="built_in">object</span> obj = asm.CreateInstance(<span class="string">&quot;User&quot;</span>, <span class="literal">false</span>, BindingFlags.Default, <span class="literal">null</span>, <span class="keyword">new</span> <span class="built_in">object</span>[] &#123; <span class="number">1</span>, <span class="string">&quot;张三&quot;</span> &#125;, <span class="literal">null</span>, <span class="literal">null</span>);</span><br></pre></td></tr></table></figure>
+
+<h2 id="12-3-4-读写属性-PropertyInfo"><a href="#12-3-4-读写属性-PropertyInfo" class="headerlink" title="12.3.4 读写属性 PropertyInfo"></a>12.3.4 读写属性 PropertyInfo</h2><figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">Type t = <span class="keyword">typeof</span>(User);</span><br><span class="line">PropertyInfo prop = t.GetProperty(<span class="string">&quot;Id&quot;</span>);</span><br><span class="line"><span class="built_in">object</span> user = <span class="keyword">new</span> User &#123; Id = <span class="number">100</span> &#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 读属性值</span></span><br><span class="line"><span class="keyword">var</span> val = prop.GetValue(user);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 写属性值</span></span><br><span class="line">prop.SetValue(user, <span class="number">200</span>);</span><br></pre></td></tr></table></figure>
+
+<h2 id="12-3-5-读写字段-FieldInfo"><a href="#12-3-5-读写字段-FieldInfo" class="headerlink" title="12.3.5 读写字段 FieldInfo"></a>12.3.5 读写字段 FieldInfo</h2><figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">FieldInfo field = t.GetField(<span class="string">&quot;_name&quot;</span>, BindingFlags.NonPublic | BindingFlags.Instance);</span><br><span class="line">field.SetValue(user, <span class="string">&quot;李四&quot;</span>);</span><br><span class="line"><span class="keyword">var</span> fVal = field.GetValue(user);</span><br></pre></td></tr></table></figure>
+
+<h2 id="12-3-6-调用方法-MethodInfo"><a href="#12-3-6-调用方法-MethodInfo" class="headerlink" title="12.3.6 调用方法 MethodInfo"></a>12.3.6 调用方法 MethodInfo</h2><figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">MethodInfo m = t.GetMethod(<span class="string">&quot;SayHello&quot;</span>);</span><br><span class="line"><span class="comment">// 第一个参数：实例对象；数组：方法参数</span></span><br><span class="line">m.Invoke(userObj, <span class="keyword">new</span> <span class="built_in">object</span>[] &#123; <span class="string">&quot;参数&quot;</span> &#125;);</span><br></pre></td></tr></table></figure>
+
+<h2 id="12-3-7-读取自定义特性（和前面特性配套）"><a href="#12-3-7-读取自定义特性（和前面特性配套）" class="headerlink" title="12.3.7 读取自定义特性（和前面特性配套）"></a>12.3.7 读取自定义特性（和前面特性配套）</h2><figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> attr = t.GetCustomAttribute&lt;RemarkAttribute&gt;();</span><br><span class="line"><span class="keyword">if</span> (attr != <span class="literal">null</span>)</span><br><span class="line">&#123;</span><br><span class="line">    Console.WriteLine(attr.Info);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="12-3-8-加载程序集（进阶）"><a href="#12-3-8-加载程序集（进阶）" class="headerlink" title="12.3.8 加载程序集（进阶）"></a>12.3.8 加载程序集（进阶）</h2><figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Assembly ass = Assembly.Load(<span class="string">&quot;MyAssembly&quot;</span>);</span><br><span class="line">Type[] allTypes = ass.GetTypes();</span><br></pre></td></tr></table></figure>
+
+<h2 id="12-3-9-优缺点"><a href="#12-3-9-优缺点" class="headerlink" title="12.3.9 优缺点"></a>12.3.9 优缺点</h2><p>✅ 优点</p>
+<ol>
+<li>动态，适合框架：ORM、序列化、依赖注入、插件、扫描特性</li>
+<li>可以在运行时处理编译期不知道的类型</li>
+</ol>
+<p>❌ 缺点</p>
+<ol>
+<li>速度慢，比直接调用开销大很多</li>
+<li>编译期不校验，写错名字直接运行时报错</li>
+<li>访问私有成员破坏封装；AOT 裁剪可能把类型删掉导致反射失效</li>
+<li>异常信息比较难排查</li>
+</ol>
+<h2 id="12-3-10-使用规范"><a href="#12-3-10-使用规范" class="headerlink" title="12.3.10 使用规范"></a>12.3.10 使用规范</h2><ol>
+<li>尽量缓存 <code>Type</code>、<code>MethodInfo</code>、<code>PropertyInfo</code>，避免反复反射查找</li>
+<li>优先公开成员；非必要不要反射私有成员</li>
+<li>高频场景可以用 <code>Expression</code>、Source Generator 替代反射提升性能</li>
+<li>反射只做动态框架逻辑，业务代码优先直接写</li>
+</ol>
+<h2 id="12-3-11-简易汇总流程"><a href="#12-3-11-简易汇总流程" class="headerlink" title="12.3.11 简易汇总流程"></a>12.3.11 简易汇总流程</h2><p><code>Assembly</code> → <code>Type</code> → <code>ConstructorInfo / MethodInfo / PropertyInfo / FieldInfo</code> → <code>Invoke / GetValue / SetValue</code></p>
+<h2 id="12-3-12-Demo"><a href="#12-3-12-Demo" class="headerlink" title="12.3.12 Demo"></a>12.3.12 Demo</h2><figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System;</span><br><span class="line"><span class="keyword">using</span> System.Reflection;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 自定义特性</span></span><br><span class="line">[<span class="meta">AttributeUsage(AttributeTargets.Class | AttributeTargets.Property)</span>]</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">RemarkAttribute</span> : <span class="title">Attribute</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Description &#123; <span class="keyword">get</span>; &#125;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">RemarkAttribute</span>(<span class="params"><span class="built_in">string</span> desc</span>)</span> =&gt; Description = desc;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 目标类</span></span><br><span class="line">[<span class="meta">Remark(<span class="string">&quot;用户实体类&quot;</span>)</span>]</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">User</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Id &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    [<span class="meta">Remark(<span class="string">&quot;用户名&quot;</span>)</span>]</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Name &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">private</span> <span class="built_in">int</span> _age;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">SayHi</span>(<span class="params"><span class="built_in">string</span> msg</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">$&quot;Hi <span class="subst">&#123;Name&#125;</span>, msg: <span class="subst">&#123;msg&#125;</span>&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">private</span> <span class="keyword">void</span> <span class="title">PrivateMethod</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">&quot;私有方法执行&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">Program</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="comment">// 1. 获取 Type</span></span><br><span class="line">        Type userType = <span class="keyword">typeof</span>(User);</span><br><span class="line">        Console.WriteLine(<span class="string">$&quot;类型名称：<span class="subst">&#123;userType.Name&#125;</span>&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 2. 读取类上的自定义特性</span></span><br><span class="line">        <span class="keyword">var</span> classRemark = userType.GetCustomAttribute&lt;RemarkAttribute&gt;();</span><br><span class="line">        Console.WriteLine(<span class="string">$&quot;类备注：<span class="subst">&#123;classRemark?.Description&#125;</span>\n&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 3. 动态创建实例</span></span><br><span class="line">        <span class="built_in">object</span> userObj = Activator.CreateInstance(userType);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 4. 读写属性</span></span><br><span class="line">        PropertyInfo propName = userType.GetProperty(<span class="string">&quot;Name&quot;</span>);</span><br><span class="line">        propName.SetValue(userObj, <span class="string">&quot;张三&quot;</span>);</span><br><span class="line">        Console.WriteLine(<span class="string">$&quot;Name = <span class="subst">&#123;propName.GetValue(userObj)&#125;</span>&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 5. 读取属性上的特性</span></span><br><span class="line">        <span class="keyword">var</span> propAttr = propName.GetCustomAttribute&lt;RemarkAttribute&gt;();</span><br><span class="line">        Console.WriteLine(<span class="string">$&quot;Name 属性备注：<span class="subst">&#123;propAttr?.Description&#125;</span>\n&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 6. 调用公开方法</span></span><br><span class="line">        MethodInfo sayHi = userType.GetMethod(<span class="string">&quot;SayHi&quot;</span>);</span><br><span class="line">        sayHi.Invoke(userObj, <span class="keyword">new</span> <span class="built_in">object</span>[] &#123; <span class="string">&quot;测试消息&quot;</span> &#125;);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 7. 调用私有方法（需要 BindingFlags）</span></span><br><span class="line">        MethodInfo privateM = userType.GetMethod(<span class="string">&quot;PrivateMethod&quot;</span>,</span><br><span class="line">            BindingFlags.NonPublic | BindingFlags.Instance);</span><br><span class="line">        privateM.Invoke(userObj, <span class="literal">null</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 输出</span></span><br><span class="line">类型名称：User </span><br><span class="line">类备注：用户实体类 </span><br><span class="line"></span><br><span class="line">Name = 张三 </span><br><span class="line">Name 属性备注：用户名 </span><br><span class="line"></span><br><span class="line">Hi 张三, msg: 测试消息 </span><br><span class="line">私有方法执行</span><br></pre></td></tr></table></figure>
+
+<h1 id="12-4-为反射使用动态语言扩展"><a href="#12-4-为反射使用动态语言扩展" class="headerlink" title="12.4 为反射使用动态语言扩展"></a>12.4 为反射使用动态语言扩展</h1><p>略</p>
+<h1 id="12-5-ExpandoObject"><a href="#12-5-ExpandoObject" class="headerlink" title="12.5 ExpandoObject"></a>12.5 ExpandoObject</h1><p><code>ExpandoObject</code>（<code>System.Dynamic</code>）：<strong>可以在运行时动态添加、删除属性的对象</strong>，配合 <code>dynamic</code> 使用。</p>
+<p><strong>基础示例</strong></p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Dynamic;</span><br><span class="line"></span><br><span class="line"><span class="built_in">dynamic</span> exp = <span class="keyword">new</span> ExpandoObject();</span><br><span class="line">exp.Name = <span class="string">&quot;张三&quot;</span>;</span><br><span class="line">exp.Age = <span class="number">20</span>;</span><br><span class="line">exp.SayHi = <span class="keyword">new</span> Action(() =&gt; Console.WriteLine(<span class="string">&quot;hi&quot;</span>));</span><br><span class="line"></span><br><span class="line">Console.WriteLine(exp.Name);</span><br><span class="line">exp.SayHi();</span><br></pre></td></tr></table></figure>
+
+<p>本质：它实现了 <code>IDictionary&lt;string, object&gt;</code>，所以可以像字典一样操作：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">IDictionary&lt;<span class="built_in">string</span>, <span class="built_in">object</span>&gt; dict = exp;</span><br><span class="line">dict[<span class="string">&quot;Address&quot;</span>] = <span class="string">&quot;合肥&quot;</span>;</span><br><span class="line">Console.WriteLine(dict[<span class="string">&quot;Address&quot;</span>]);</span><br><span class="line">dict.Remove(<span class="string">&quot;Age&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<p> <strong>要点</strong></p>
+<ol>
+<li>属于动态绑定，编译期不检查属性是否存在，写错名字运行时抛异常</li>
+<li>适合临时组装松散数据，替代匿名类（匿名类不能后期追加成员）</li>
+<li>不是反射；是动态语言运行时（DLR）机制</li>
+<li>缺点：没有强类型，无智能提示，性能弱于普通类</li>
+</ol>
+<p><strong>常用场景</strong><br>简单动态 DTO、脚本化组装数据、动态返回给前端。</p>
+<h1 id="12-6-源代码生成器"><a href="#12-6-源代码生成器" class="headerlink" title="12.6 源代码生成器"></a>12.6 源代码生成器</h1><p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/BettaFish/p/19057608">C# 源生成器(Source Generator)入门 - Betta_Fish - 博客园</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/yyfh/p/14545758.html">.NET初探源代码生成（Source Generators） - HueiFeng - 博客园</a></p>
+<p>源代码生成器(Source Generator)：可以创建编译时代码（编译时元编程），可让一些运行时映射的代码改为编译时。&#x2F; 编译器工具在编译过程中读取代码或额外文件，<strong>动态生成C#源码文件</strong>，再和原有代码参与编译；不是运行时反射。</p>
+<h2 id="核心特点"><a href="#核心特点" class="headerlink" title="核心特点"></a>核心特点</h2><ol>
+<li><strong>运行时机</strong>：编译阶段（Roslyn 分析流程），早于 IL 生成；运行时无额外开销。</li>
+<li><strong>本质</strong>：基于 Roslyn API（<code>SyntaxTree</code> &#x2F; <code>SemanticModel</code>）分析源码，输出文本形式的 C# 代码，加入编译。</li>
+<li><strong>优势</strong>：<ul>
+<li>替代大量重复样板代码（DTO、映射、枚举解析、消息序列化、DI 注册）</li>
+<li>消除反射，支持 AOT &#x2F; Native AOT</li>
+<li>编译期校验，错误提前暴露</li>
+</ul>
+</li>
+<li><strong>限制</strong>：<ul>
+<li>不能修改已经存在的源码，只能新增文件</li>
+<li>增量生成器（IncrementalGenerator）是现在推荐写法，旧版 <code>ISourceGenerator</code> 已逐步不推荐</li>
+<li>生成器本身是独立的 .NET 类库，要特殊打包引用</li>
+</ul>
+</li>
+</ol>
+<h2 id="版本演进"><a href="#版本演进" class="headerlink" title="版本演进"></a>版本演进</h2><ul>
+<li><code>ISourceGenerator</code>：早期，每次编译全量跑，性能差</li>
+<li><code>IIncrementalGenerator</code>（.NET 6+）：增量源生成器，缓存依赖，只在依赖变化时重新生成，主流方案</li>
+</ul>
+<h2 id="工程结构"><a href="#工程结构" class="headerlink" title="工程结构"></a>工程结构</h2><p>一个源生成器一般拆成两个项目：</p>
+<ol>
+<li><strong>Generator 项目</strong>：<code>class 实现 IIncrementalGenerator</code>，引用 <code>Microsoft.CodeAnalysis</code> 包；打包成 <code>analyzer</code>。</li>
+<li><strong>Consumer 业务项目</strong>：通过 <code>ProjectReference</code> 标记 <code>OutputItemType=&quot;Analyzer&quot;</code> 引用生成器。</li>
+</ol>
+<h2 id="最简示例：自动生成枚举扩展-GetDescription"><a href="#最简示例：自动生成枚举扩展-GetDescription" class="headerlink" title="最简示例：自动生成枚举扩展 GetDescription"></a>最简示例：自动生成枚举扩展 GetDescription</h2><p>目标：给标记 <code>[Description]</code> 的枚举，生成 <code>GetDescription()</code> 扩展方法，避免反射读取。</p>
+<p><strong>EnumDescGenerator生成器项目</strong></p>
+<p><strong>1、csproj 关键</strong></p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">&lt;Project Sdk=<span class="string">&quot;Microsoft.NET.Sdk&quot;</span>&gt;</span><br><span class="line"></span><br><span class="line">  &lt;PropertyGroup&gt;</span><br><span class="line">    &lt;TargetFramework&gt;netstandard2<span class="number">.0</span>&lt;/TargetFramework&gt;</span><br><span class="line">    &lt;LangVersion&gt;preview&lt;/LangVersion&gt;</span><br><span class="line">  &lt;/PropertyGroup&gt;</span><br><span class="line"></span><br><span class="line">  &lt;ItemGroup&gt;</span><br><span class="line">	  &lt;PackageReference Include=<span class="string">&quot;Microsoft.CodeAnalysis.Analyzers&quot;</span> Version=<span class="string">&quot;4.14.0&quot;</span>&gt;</span><br><span class="line">		  &lt;PrivateAssets&gt;all&lt;/PrivateAssets&gt;</span><br><span class="line">		  &lt;IncludeAssets&gt;runtime; build; native; contentfiles; analyzers; buildtransitive&lt;/IncludeAssets&gt;</span><br><span class="line">	  &lt;/PackageReference&gt;</span><br><span class="line">	  &lt;PackageReference Include=<span class="string">&quot;Microsoft.CodeAnalysis.CSharp&quot;</span> Version=<span class="string">&quot;4.14.0&quot;</span> /&gt;</span><br><span class="line">  &lt;/ItemGroup&gt;</span><br><span class="line"></span><br><span class="line">&lt;/Project&gt;</span><br></pre></td></tr></table></figure>
+
+<p><strong>2、增量生成器代码</strong></p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System.Collections.Generic;</span><br><span class="line"><span class="keyword">using</span> System.Linq;</span><br><span class="line"><span class="keyword">using</span> Microsoft.CodeAnalysis;</span><br><span class="line"><span class="keyword">using</span> Microsoft.CodeAnalysis.CSharp.Syntax;</span><br><span class="line"></span><br><span class="line"><span class="keyword">namespace</span> <span class="title">EnumDescGenerator</span></span><br><span class="line">&#123;</span><br><span class="line">    [<span class="meta">Generator</span>]</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">class</span> <span class="title">EnumDescriptionGenerator</span> : <span class="title">IIncrementalGenerator</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Initialize</span>(<span class="params">IncrementalGeneratorInitializationContext context</span>)</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="comment">// 筛选所有枚举语法节点</span></span><br><span class="line">            <span class="keyword">var</span> enumDecls = context.SyntaxProvider.</span><br><span class="line">                CreateSyntaxProvider(</span><br><span class="line">                (s , _) =&gt; s <span class="keyword">is</span> EnumDeclarationSyntax ,</span><br><span class="line">                (ctx , _) =&gt; (EnumDeclarationSyntax)ctx.Node).Where(e =&gt; e != <span class="literal">null</span>);</span><br><span class="line"></span><br><span class="line">            context.RegisterSourceOutput(enumDecls , (spc , enumSyntax) =&gt;</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="keyword">var</span> enumName = enumSyntax.Identifier.Text;</span><br><span class="line">                <span class="keyword">var</span> ns = GetNamespace(enumSyntax);</span><br><span class="line"></span><br><span class="line">                <span class="comment">// 生成扩展类源码文本</span></span><br><span class="line">                <span class="keyword">var</span> source = $<span class="string">$&quot;&quot;</span><span class="string">&quot;</span></span><br><span class="line"><span class="string">                namespace &#123;&#123;ns&#125;&#125;</span></span><br><span class="line"><span class="string">                &#123;</span></span><br><span class="line"><span class="string">                    public static partial class &#123;&#123;enumName&#125;&#125;DescExtensions</span></span><br><span class="line"><span class="string">                    &#123;</span></span><br><span class="line"><span class="string">                        public static string GetDescription(this &#123;&#123;enumName&#125;&#125; value)</span></span><br><span class="line"><span class="string">                        &#123;</span></span><br><span class="line"><span class="string">                            return value switch</span></span><br><span class="line"><span class="string">                            &#123;</span></span><br><span class="line"><span class="string">                                &#123;&#123;BuildSwitchCases(enumSyntax)&#125;&#125;</span></span><br><span class="line"><span class="string">                                _ =&gt; value.ToString()</span></span><br><span class="line"><span class="string">                            &#125;;</span></span><br><span class="line"><span class="string">                        &#125;</span></span><br><span class="line"><span class="string">                    &#125;</span></span><br><span class="line"><span class="string">                &#125;</span></span><br><span class="line"><span class="string">                &quot;</span><span class="string">&quot;&quot;</span>;</span><br><span class="line">                spc.AddSource(<span class="string">$&quot;<span class="subst">&#123;enumName&#125;</span>_Desc.g.cs&quot;</span> , source);</span><br><span class="line">            &#125;);</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="function"><span class="keyword">private</span> <span class="keyword">static</span> <span class="built_in">string</span> <span class="title">GetNamespace</span>(<span class="params">SyntaxNode node</span>)</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">var</span> nsNode = node.Ancestors().OfType&lt;NamespaceDeclarationSyntax&gt;().FirstOrDefault();</span><br><span class="line">            <span class="keyword">return</span> nsNode?.Name.ToString() ?? <span class="string">&quot;Global&quot;</span>;</span><br><span class="line">        &#125;</span><br><span class="line"></span><br><span class="line">        <span class="function"><span class="keyword">private</span> <span class="keyword">static</span> <span class="built_in">string</span> <span class="title">BuildSwitchCases</span>(<span class="params">EnumDeclarationSyntax enumSyntax</span>)</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">var</span> cases = <span class="keyword">new</span> List&lt;<span class="built_in">string</span>&gt;();</span><br><span class="line">            <span class="keyword">foreach</span> (<span class="keyword">var</span> member <span class="keyword">in</span> enumSyntax.Members)</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="keyword">var</span> descAttr = member.AttributeLists</span><br><span class="line">                    .SelectMany(x =&gt; x.Attributes)</span><br><span class="line">                    .FirstOrDefault(a =&gt; a.Name.ToString() == <span class="string">&quot;Description&quot;</span>);</span><br><span class="line">                <span class="keyword">var</span> descArg = descAttr?.ArgumentList?.Arguments.FirstOrDefault()?.Expression?.ToString() ?? <span class="string">&quot;\&quot;\&quot;&quot;</span>;</span><br><span class="line">                cases.Add(<span class="string">$&quot;<span class="subst">&#123;enumSyntax.Identifier.Text&#125;</span>.<span class="subst">&#123;member.Identifier.Text&#125;</span> =&gt; <span class="subst">&#123;descArg&#125;</span>,&quot;</span>);</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">return</span> <span class="built_in">string</span>.Join(<span class="string">&quot;\n                &quot;</span> , cases);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+<p><strong>Consumer业务项目</strong></p>
+<p><strong>1、csproj 关键</strong></p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line">&lt;Project Sdk=<span class="string">&quot;Microsoft.NET.Sdk&quot;</span>&gt;</span><br><span class="line"></span><br><span class="line">  &lt;PropertyGroup&gt;</span><br><span class="line">    &lt;OutputType&gt;Exe&lt;/OutputType&gt;</span><br><span class="line">    &lt;TargetFramework&gt;net11<span class="number">.0</span>&lt;/TargetFramework&gt;</span><br><span class="line">    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;</span><br><span class="line">    &lt;Nullable&gt;enable&lt;/Nullable&gt;</span><br><span class="line">  &lt;/PropertyGroup&gt;</span><br><span class="line"></span><br><span class="line">  &lt;ItemGroup&gt;</span><br><span class="line">    &lt;ProjectReference Include=<span class="string">&quot;..\EnumDescGenerator\EnumDescGenerator.csproj&quot;</span> OutputItemType=<span class="string">&quot;Analyzer&quot;</span> ReferenceOutputAssembly=<span class="string">&quot;false&quot;</span>/&gt;</span><br><span class="line">  &lt;/ItemGroup&gt;</span><br><span class="line"></span><br><span class="line">&lt;/Project&gt;</span><br></pre></td></tr></table></figure>
+
+<p><strong>2、添加项目引用</strong></p>
+<p>添加项目引用后<br>VS：解决方案资源管理器 → 依赖项 → 分析器 → EnumDescGenerator，展开就能看到 <code>*.g.cs</code></p>
+<p><strong>3、使用</strong></p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="built_in">enum</span> OrderStatus</span><br><span class="line">&#123;</span><br><span class="line">    [<span class="meta">Description(<span class="string">&quot;待支付&quot;</span>)</span>]</span><br><span class="line">    Pending,</span><br><span class="line">    [<span class="meta">Description(<span class="string">&quot;已完成&quot;</span>)</span>]</span><br><span class="line">    Finished</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用</span></span><br><span class="line"><span class="keyword">var</span> text = OrderStatus.Finished.GetDescription();</span><br><span class="line">Console.WriteLine(<span class="string">$&quot;<span class="subst">&#123;text&#125;</span>&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+
+
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://kite-sky.github.io">断了线的风筝</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://kite-sky.github.io/2026/12/19/%E7%AC%AC12%E7%AB%A0-%E5%8F%8D%E5%B0%84%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E5%92%8C%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8/">https://kite-sky.github.io/2026/12/19/%E7%AC%AC12%E7%AB%A0-%E5%8F%8D%E5%B0%84%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E5%92%8C%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://kite-sky.github.io" target="_blank">断了线的风筝</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="/img/avatar.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/19/%E7%AC%AC10%E7%AB%A0-%E9%94%99%E8%AF%AF%E5%92%8C%E5%BC%82%E5%B8%B8/" title="第10章-错误和异常"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">第10章-错误和异常</div></div><div class="info-2"><div class="info-item-1">10.1 处理错误略 10.2 预定义异常类1234567891011121314151617181920212223242526Exception  // 所有异常的基类├─ SystemException  // .NET 运行时内置异常的基类，不建议业务继承│  ├─ ArgumentException  // 参数无效（通用参数错误），参数格式/内容不符合业务规则│  │  ├─ ArgumentNullException  // 参数为 null，而该参数不允许 null│  │  └─ ArgumentOutOfRangeException  // 参数值超出合法范围（索引、边界、数值区间）│  ├─ ArithmeticException  // 算术、数值转换相关异常基类│  │  ├─ DivideByZeroException  // 整数除以 0 抛出│  │  └─ OverflowException  // checked 上下文发生数值溢出│  ├─ FormatException  // 字符串格式不正确，无法解析（int.Parse、DateTim...</div></div></div></a><a class="pagination-related" href="/2026/12/19/c#%E5%9F%BA%E7%A1%80%E5%AF%BC%E8%AF%BB/" title="C#基础导读"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">C#基础导读</div></div><div class="info-2"><div class="info-item-1">工作中觉得编程基础不牢固，一些基础原理知其然不知其所以然，伴随着AI的兴起对自己以后的焦虑。故重新整理里这C#这一系列的博客。同时编程语言各有差异，但基础原理万变不离其宗。这里巩固下基础方便更好的学习新的编程语言。 这里参考《C#高级编程（第12版）》进行整理的，同时秉着有好博客多多引用。避免重复工作的同时，节省大量的时间。这一系列还有好多没有整理完成，后面的内容会在后续工作中接触后慢慢补齐的。 </div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">断了线的风筝</div><div class="author-info-description">做一只断了线的风筝，不问归处，只渡人间烟火与风月。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">10</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Kite-sky"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/Kite-sky" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="https://space.bilibili.com/432422567" target="_blank" title="Bilibili"><i class="fab fa-bilibili" style="color: #00aeec;"></i></a><a class="social-icon" href="/about/" target="_blank" title="微信公众号"><i class="fab fa-weixin" style="color: #07c160;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到断了线的风筝，这里记录技术与生活的点滴 ✨</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#12-1-%E5%9C%A8%E8%BF%90%E8%A1%8C%E6%9C%9F%E9%97%B4%E6%A3%80%E6%9F%A5%E4%BB%A3%E7%A0%81%E5%92%8C%E5%8A%A8%E6%80%81%E7%BC%96%E7%A8%8B"><span class="toc-text">12.1 在运行期间检查代码和动态编程</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#12-2-%E8%87%AA%E5%AE%9A%E4%B9%89%E7%89%B9%E6%80%A7"><span class="toc-text">12.2 自定义特性</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%85%83%E6%95%B0%E6%8D%AE"><span class="toc-text">元数据</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-2-1-%E5%9F%BA%E7%A1%80%E8%A7%84%E5%88%99"><span class="toc-text">12.2.1 基础规则</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-2-2-AttributeUsage"><span class="toc-text">12.2.2 AttributeUsage</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-2-3-%E5%AE%8C%E6%95%B4%E7%A4%BA%E4%BE%8B"><span class="toc-text">12.2.3 完整示例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-2-4-%E4%BD%BF%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-text">12.2.4 使用场景</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#12-3-%E4%BD%BF%E7%94%A8%E5%8F%8D%E5%B0%84"><span class="toc-text">12.3 使用反射</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#12-3-1-%E8%8E%B7%E5%8F%96-Type%EF%BC%88%E7%B1%BB%E5%9E%8B%E5%AF%B9%E8%B1%A1%EF%BC%8C%E5%8F%8D%E5%B0%84%E8%B5%B7%E7%82%B9%EF%BC%89"><span class="toc-text">12.3.1 获取 Type（类型对象，反射起点）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-3-2-%E4%BB%8E-Type-%E6%8B%BF%E5%88%B0%E5%90%84%E7%B1%BB%E6%88%90%E5%91%98"><span class="toc-text">12.3.2 从 Type 拿到各类成员</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-3-3-%E5%8A%A8%E6%80%81%E5%88%9B%E5%BB%BA%E5%AE%9E%E4%BE%8B"><span class="toc-text">12.3.3 动态创建实例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-3-4-%E8%AF%BB%E5%86%99%E5%B1%9E%E6%80%A7-PropertyInfo"><span class="toc-text">12.3.4 读写属性 PropertyInfo</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-3-5-%E8%AF%BB%E5%86%99%E5%AD%97%E6%AE%B5-FieldInfo"><span class="toc-text">12.3.5 读写字段 FieldInfo</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-3-6-%E8%B0%83%E7%94%A8%E6%96%B9%E6%B3%95-MethodInfo"><span class="toc-text">12.3.6 调用方法 MethodInfo</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-3-7-%E8%AF%BB%E5%8F%96%E8%87%AA%E5%AE%9A%E4%B9%89%E7%89%B9%E6%80%A7%EF%BC%88%E5%92%8C%E5%89%8D%E9%9D%A2%E7%89%B9%E6%80%A7%E9%85%8D%E5%A5%97%EF%BC%89"><span class="toc-text">12.3.7 读取自定义特性（和前面特性配套）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-3-8-%E5%8A%A0%E8%BD%BD%E7%A8%8B%E5%BA%8F%E9%9B%86%EF%BC%88%E8%BF%9B%E9%98%B6%EF%BC%89"><span class="toc-text">12.3.8 加载程序集（进阶）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-3-9-%E4%BC%98%E7%BC%BA%E7%82%B9"><span class="toc-text">12.3.9 优缺点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-3-10-%E4%BD%BF%E7%94%A8%E8%A7%84%E8%8C%83"><span class="toc-text">12.3.10 使用规范</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-3-11-%E7%AE%80%E6%98%93%E6%B1%87%E6%80%BB%E6%B5%81%E7%A8%8B"><span class="toc-text">12.3.11 简易汇总流程</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#12-3-12-Demo"><span class="toc-text">12.3.12 Demo</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#12-4-%E4%B8%BA%E5%8F%8D%E5%B0%84%E4%BD%BF%E7%94%A8%E5%8A%A8%E6%80%81%E8%AF%AD%E8%A8%80%E6%89%A9%E5%B1%95"><span class="toc-text">12.4 为反射使用动态语言扩展</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#12-5-ExpandoObject"><span class="toc-text">12.5 ExpandoObject</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#12-6-%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8"><span class="toc-text">12.6 源代码生成器</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E7%89%B9%E7%82%B9"><span class="toc-text">核心特点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%89%88%E6%9C%AC%E6%BC%94%E8%BF%9B"><span class="toc-text">版本演进</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B7%A5%E7%A8%8B%E7%BB%93%E6%9E%84"><span class="toc-text">工程结构</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%80%E7%AE%80%E7%A4%BA%E4%BE%8B%EF%BC%9A%E8%87%AA%E5%8A%A8%E7%94%9F%E6%88%90%E6%9E%9A%E4%B8%BE%E6%89%A9%E5%B1%95-GetDescription"><span class="toc-text">最简示例：自动生成枚举扩展 GetDescription</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/c#%E5%9F%BA%E7%A1%80%E5%AF%BC%E8%AF%BB/" title="C#基础导读">C#基础导读</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC12%E7%AB%A0-%E5%8F%8D%E5%B0%84%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E5%92%8C%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8/" title="第12章-反射、元数据和源代码生成器">第12章-反射、元数据和源代码生成器</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC10%E7%AB%A0-%E9%94%99%E8%AF%AF%E5%92%8C%E5%BC%82%E5%B8%B8/" title="第10章-错误和异常">第10章-错误和异常</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC14%E7%AB%A0-%E5%BA%93%E3%80%81%E7%A8%8B%E5%BA%8F%E9%9B%86%E3%80%81%E5%8C%85%E5%92%8Cnuget/" title="第14章-库、程序集、包和NuGet">第14章-库、程序集、包和NuGet</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC11%E7%AB%A0-%E4%BB%BB%E5%8A%A1%E5%92%8C%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B/" title="第11章-任务和异步编程">第11章-任务和异步编程</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/background.jpg);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 断了线的风筝</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.1.260810</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.1.260810"></script><script src="/js/main.js?v=5.7.1.260810"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"data-lang":"zh-CN","data-input-position":"top","data-loading":"lazy"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'Kite-sky/Kite-sky.github.io',
+      'data-repo-id': 'R_kgDOUCyM8A',
+      'data-category-id': 'DIC_kwDOUCyM8M4DMCMN',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !false) {
+    if (false) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script><script>L2Dwidget.init({model:{jsonPath:"https://cdn.jsdelivr.net/npm/live2d-widget-model-shizuku@1.0.5/assets/shizuku.model.json",scale:1},display:{position:"right",width:120,height:200,hOffset:20,vOffset:0},mobile:{show:false},react:{opacityDefault:0.8,opacityOnHover:1}});</script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.1.260810"></script></div></div></body></html>

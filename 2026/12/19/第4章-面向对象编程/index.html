@@ -1,0 +1,582 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>第4章-面向对象编程 | 断了线的风筝</title><meta name="author" content="断了线的风筝"><meta name="copyright" content="断了线的风筝"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="4.1 面向对象略📌  面向对象三大特征：封装、继承、多态多态的例子 1234567891011121314151617181920212223242526272829303132333435363738394041424344454647484950515253public class Test &#123;    public static void main(String[] args)">
+<meta property="og:type" content="article">
+<meta property="og:title" content="第4章-面向对象编程">
+<meta property="og:url" content="https://kite-sky.github.io/2026/12/19/%E7%AC%AC4%E7%AB%A0-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%BC%96%E7%A8%8B/index.html">
+<meta property="og:site_name" content="断了线的风筝">
+<meta property="og:description" content="4.1 面向对象略📌  面向对象三大特征：封装、继承、多态多态的例子 1234567891011121314151617181920212223242526272829303132333435363738394041424344454647484950515253public class Test &#123;    public static void main(String[] args)">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://kite-sky.github.io/img/avatar.png">
+<meta property="article:published_time" content="2026-12-18T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-19T06:33:23.277Z">
+<meta property="article:author" content="断了线的风筝">
+<meta property="article:tag" content="博客,NET,WPF,上位机,通信">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kite-sky.github.io/img/avatar.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "第4章-面向对象编程",
+  "url": "https://kite-sky.github.io/2026/12/19/%E7%AC%AC4%E7%AB%A0-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%BC%96%E7%A8%8B/",
+  "image": "https://kite-sky.github.io/img/avatar.png",
+  "datePublished": "2026-12-18T16:00:00.000Z",
+  "dateModified": "2026-12-19T06:33:23.277Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "断了线的风筝",
+      "url": "https://kite-sky.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://kite-sky.github.io/2026/12/19/%E7%AC%AC4%E7%AB%A0-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%BC%96%E7%A8%8B/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.1.260810"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '第4章-面向对象编程',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css?v=3"><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="断了线的风筝" type="application/atom+xml">
+</head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">10</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/background.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">断了线的风筝</span></a><a class="nav-page-title" href="/"><span class="site-name">第4章-面向对象编程</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">第4章-面向对象编程</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-19T06:33:23.277Z" title="更新于 2026-12-19 14:33:23">2026-12-19</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/C-%E5%9F%BA%E7%A1%80/">C#基础</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">2871</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>13 分钟</span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h2 id="4-1-面向对象"><a href="#4-1-面向对象" class="headerlink" title="4.1 面向对象"></a>4.1 面向对象</h2><p>略<br>📌  面向对象三大特征：封装、继承、多态<br>多态的例子</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Test</span> &#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">main</span>(<span class="params">String[] <span class="keyword">args</span></span>)</span> &#123;</span><br><span class="line">      show(<span class="keyword">new</span> Cat());  <span class="comment">// 以 Cat 对象调用 show 方法</span></span><br><span class="line">      show(<span class="keyword">new</span> Dog());  <span class="comment">// 以 Dog 对象调用 show 方法</span></span><br><span class="line">                </span><br><span class="line">      Animal a = <span class="keyword">new</span> Cat();  <span class="comment">// 向上转型  </span></span><br><span class="line">      a.eat();               <span class="comment">// 调用的是 Cat 的 eat</span></span><br><span class="line">      Cat c = (Cat)a;        <span class="comment">// 向下转型  </span></span><br><span class="line">      c.work();        <span class="comment">// 调用的是 Cat 的 work</span></span><br><span class="line">  &#125;  </span><br><span class="line">            </span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">show</span>(<span class="params">Animal a</span>)</span>  &#123;</span><br><span class="line">      a.eat();  </span><br><span class="line">        <span class="comment">// 类型判断</span></span><br><span class="line">        <span class="keyword">if</span> (a instanceof Cat)  &#123;  <span class="comment">// 猫做的事情 </span></span><br><span class="line">            Cat c = (Cat)a;  </span><br><span class="line">            c.work();  </span><br><span class="line">        &#125; <span class="keyword">else</span> <span class="keyword">if</span> (a instanceof Dog) &#123; <span class="comment">// 狗做的事情 </span></span><br><span class="line">            Dog c = (Dog)a;  </span><br><span class="line">            c.work();  </span><br><span class="line">        &#125;  </span><br><span class="line">    &#125;  </span><br><span class="line">&#125;</span><br><span class="line"> </span><br><span class="line"><span class="keyword">abstract</span> <span class="keyword">class</span> <span class="title">Animal</span> &#123;  </span><br><span class="line">    <span class="function"><span class="keyword">abstract</span> <span class="keyword">void</span> <span class="title">eat</span>()</span>;  </span><br><span class="line">&#125;  </span><br><span class="line">  </span><br><span class="line"><span class="keyword">class</span> <span class="title">Cat</span> <span class="title">extends</span> <span class="title">Animal</span> &#123;  </span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">eat</span>()</span> &#123;  </span><br><span class="line">        System.<span class="keyword">out</span>.println(<span class="string">&quot;吃鱼&quot;</span>);  </span><br><span class="line">    &#125;  </span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">work</span>()</span> &#123;  </span><br><span class="line">        System.<span class="keyword">out</span>.println(<span class="string">&quot;抓老鼠&quot;</span>);  </span><br><span class="line">    &#125;  </span><br><span class="line">&#125;  </span><br><span class="line">  </span><br><span class="line"><span class="keyword">class</span> <span class="title">Dog</span> <span class="title">extends</span> <span class="title">Animal</span> &#123;  </span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">eat</span>()</span> &#123;  </span><br><span class="line">        System.<span class="keyword">out</span>.println(<span class="string">&quot;吃骨头&quot;</span>);  </span><br><span class="line">    &#125;  </span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">work</span>()</span> &#123;  </span><br><span class="line">        System.<span class="keyword">out</span>.println(<span class="string">&quot;看家&quot;</span>);  </span><br><span class="line">    &#125;  </span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 输出</span></span><br><span class="line">吃鱼</span><br><span class="line">抓老鼠</span><br><span class="line">吃骨头</span><br><span class="line">看家</span><br><span class="line">吃鱼</span><br><span class="line">抓老鼠</span><br></pre></td></tr></table></figure>
+<h1 id="4-2-类的继承"><a href="#4-2-类的继承" class="headerlink" title="4.2 类的继承"></a>4.2 类的继承</h1><p>略<br>⚠️ 若类中定义没有指定基类，则基类是System.Object</p>
+<h2 id="4-2-1-虚方法"><a href="#4-2-1-虚方法" class="headerlink" title="4.2.1 虚方法"></a>4.2.1 虚方法</h2><p>使用<code>virtual</code>关键字用于修改<strong>方法、属性、索引器或事件声明</strong>,并允许派生类重写它。<br><strong>属性、方法、事件</strong></p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Person</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// virtual 属性(自动属性 / 完整属性都可以</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">virtual</span> <span class="built_in">string</span> Name &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">virtual</span> <span class="built_in">int</span> Age &#123; <span class="keyword">get</span> =&gt; field; <span class="keyword">set</span> =&gt; field = <span class="keyword">value</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">Person</span>(<span class="params"><span class="built_in">string</span> name, <span class="built_in">int</span> age</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        Name = name;</span><br><span class="line">        Age = age;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// virtual 方法</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">virtual</span> <span class="keyword">void</span> <span class="title">Speak</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">&quot;Hello, I am a person.&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="comment">// virtual 事件</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">virtual</span> <span class="keyword">event</span> Action? OnChanged;</span><br><span class="line">    <span class="function"><span class="keyword">protected</span> <span class="keyword">void</span> <span class="title">RaiseChanged</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        OnChanged?.Invoke();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Student</span> : <span class="title">Person</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">Student</span>(<span class="params"><span class="built_in">string</span> name, <span class="built_in">int</span> age</span>) : <span class="title">base</span>(<span class="params">name, age</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 重写虚拟属性</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">override</span> <span class="built_in">string</span> Name &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="string">&quot;Tom&quot;</span>;</span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">override</span> <span class="built_in">int</span> Age &#123; <span class="keyword">get</span> =&gt; <span class="keyword">base</span>.Age; <span class="keyword">set</span> =&gt; <span class="keyword">base</span>.Age = <span class="keyword">value</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 重写虚拟方法</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">override</span> <span class="keyword">void</span> <span class="title">Speak</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">$&quot;Hello, I am <span class="subst">&#123;Name&#125;</span>, and I am <span class="subst">&#123;Age&#125;</span> years old.&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 这个子类重写，编译器**新建另一套私有委托字段**，和基类分开</span></span><br><span class="line">    <span class="comment">// 当子类对象调用DoChange() 方法时是调用的基类的RaiseChanged()方法，触发的是基类的OnChanged事件，而不是子类的OnChanged事件。</span></span><br><span class="line">    <span class="comment">// public override event Action? OnChanged;</span></span><br><span class="line">    <span class="comment">// 重写虚拟事件</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">override</span> <span class="keyword">event</span> Action? OnChanged</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">add</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">base</span>.OnChanged += <span class="keyword">value</span>;</span><br><span class="line">            Console.WriteLine(<span class="string">&quot;Student event added.&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">remove</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">base</span>.OnChanged -= <span class="keyword">value</span>;</span><br><span class="line">            Console.WriteLine(<span class="string">&quot;Student event removed.&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">DoChange</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        RaiseChanged();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用</span></span><br><span class="line">    <span class="function"><span class="keyword">private</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Main</span>(<span class="params"><span class="built_in">string</span>[] <span class="keyword">args</span></span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        Student student = <span class="keyword">new</span> Student(<span class="string">&quot;Alice&quot;</span>, <span class="number">20</span>);</span><br><span class="line">        student.Speak();</span><br><span class="line">        student.OnChanged += () =&gt; Console.WriteLine(<span class="string">&quot;收到 OnChanged 事件！&quot;</span>);</span><br><span class="line">        student.DoChange();</span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line"><span class="comment">// 输出</span></span><br><span class="line">Hello, I am Alice, <span class="keyword">and</span> I am <span class="number">20</span> years old.</span><br><span class="line">Student <span class="keyword">event</span> added.</span><br><span class="line">收到 OnChanged 事件！</span><br></pre></td></tr></table></figure>
+<p><strong>索引器</strong></p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">BaseList</span>&lt;<span class="title">T</span>&gt;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">protected</span> <span class="keyword">readonly</span> T[] _items;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">BaseList</span>(<span class="params"><span class="built_in">int</span> capacity</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        _items = <span class="keyword">new</span> T[capacity];</span><br><span class="line">    &#125;</span><br><span class="line">    </span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">virtual</span> T <span class="keyword">this</span>[<span class="built_in">int</span> index]</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">get</span> &#123; Console.WriteLine(<span class="string">$&quot;Base get index:<span class="subst">&#123;index&#125;</span>&quot;</span>); <span class="keyword">return</span> _items[index]; &#125;</span><br><span class="line">        <span class="keyword">set</span> &#123; Console.WriteLine(<span class="string">$&quot;Base set index:<span class="subst">&#123;index&#125;</span>&quot;</span>); _items[index] = <span class="keyword">value</span>; &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">SaftList</span>&lt;<span class="title">T</span>&gt; : <span class="title">BaseList</span>&lt;<span class="title">T</span>&gt;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">SaftList</span>(<span class="params"><span class="built_in">int</span> capacity</span>) : <span class="title">base</span>(<span class="params">capacity</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">override</span> T <span class="keyword">this</span>[<span class="built_in">int</span> index]</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">get</span></span><br><span class="line">        &#123;</span><br><span class="line">            Console.WriteLine(<span class="string">$&quot;Saft get index:<span class="subst">&#123;index&#125;</span>&quot;</span>);</span><br><span class="line">            <span class="keyword">if</span> (index &lt; <span class="number">0</span> || index &gt;= _items.Length)</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="comment">// throw new IndexOutOfRangeException();</span></span><br><span class="line">                <span class="keyword">return</span> <span class="literal">default</span>(T);</span><br><span class="line">            &#125;</span><br><span class="line">            <span class="keyword">return</span> _items[index];</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">set</span></span><br><span class="line">        &#123;</span><br><span class="line">            Console.WriteLine(<span class="string">$&quot;Saft set index:<span class="subst">&#123;index&#125;</span>&quot;</span>);</span><br><span class="line">            <span class="keyword">if</span> (index &lt; <span class="number">0</span> || index &gt;= _items.Length)</span><br><span class="line">            &#123;</span><br><span class="line">                <span class="comment">// throw new IndexOutOfRangeException();</span></span><br><span class="line">                <span class="keyword">return</span>;</span><br><span class="line">            &#125;</span><br><span class="line">            _items[index] = <span class="keyword">value</span>;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用</span></span><br><span class="line">        BaseList&lt;<span class="built_in">string</span>&gt; saftList = <span class="keyword">new</span> SaftList&lt;<span class="built_in">string</span>&gt;(<span class="number">3</span>);</span><br><span class="line"></span><br><span class="line">        saftList[<span class="number">0</span>] = <span class="string">&quot;A&quot;</span>;</span><br><span class="line"></span><br><span class="line">        Console.WriteLine(saftList[<span class="number">0</span>]);</span><br><span class="line"></span><br><span class="line">        Console.WriteLine(saftList[<span class="number">99</span>]);</span><br><span class="line">        </span><br><span class="line"><span class="comment">// 输出</span></span><br><span class="line">  </span><br><span class="line">Saft <span class="keyword">set</span> index:<span class="number">0</span></span><br><span class="line"></span><br><span class="line">Saft <span class="keyword">get</span> index:<span class="number">0</span></span><br><span class="line"></span><br><span class="line">A</span><br><span class="line"></span><br><span class="line">Saft <span class="keyword">get</span> index:<span class="number">99</span></span><br></pre></td></tr></table></figure>
+<h2 id="4-2-2-隐藏方法"><a href="#4-2-2-隐藏方法" class="headerlink" title="4.2.2 隐藏方法"></a>4.2.2 隐藏方法</h2><p><code>virtual</code> 和 <code>override</code> 关键字可以实现方法重写。<br>在派生类中使用 <code>new</code> 关键字来隐藏基类方法。当你重用第三方 API 且无法控制基类时，这将非常有用。<br>⚠️<code>new</code> 关键字保留了产生该输出的关系，但它抑制了警告。基类类型的变量继续访问基类的成员，派生类类型的变量继续首先访问派生类中的成员，然后考虑从基类继承的成员。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line">```csharp</span><br><span class="line"><span class="keyword">class</span> <span class="title">Person</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Greet</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">&quot;I am a person!&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">Employee</span> : <span class="title">Person</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">new</span> <span class="keyword">void</span> <span class="title">Greet</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">&quot;I am the Manager!&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h2 id="4-2-3-调用方法的基类版"><a href="#4-2-3-调用方法的基类版" class="headerlink" title="4.2.3 调用方法的基类版"></a>4.2.3 调用方法的基类版</h2><p>⚠️如果派生类重写或隐藏了基类方法，可以使用<code>base</code>关键字调用方法的基类版本。</p>
+<h2 id="4-2-4-抽象类和抽象方法"><a href="#4-2-4-抽象类和抽象方法" class="headerlink" title="4.2.4 抽象类和抽象方法"></a>4.2.4 抽象类和抽象方法</h2><p>⚠️使用<code>abstract</code>关键字</p>
+<h2 id="4-2-5-密封类和密封方法"><a href="#4-2-5-密封类和密封方法" class="headerlink" title="4.2.5 密封类和密封方法"></a>4.2.5 密封类和密封方法</h2><p>⚠️如果不想被其他类派生类或方法，使用<code>sealed</code>关键字<br><strong>密封类</strong></p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 密封类，不能作为基类 </span></span><br><span class="line"><span class="keyword">sealed</span> <span class="keyword">class</span> <span class="title">User</span> &#123; <span class="keyword">public</span> <span class="built_in">string</span> Name &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; &#125; </span><br><span class="line"><span class="comment">// class Vip : User &#123;&#125; // 编译报错，无法继承密封类</span></span><br></pre></td></tr></table></figure>
+<p>**适用场景：</p>
+<ul>
+<li><p>类是工具类、数据模型，设计上不需要扩展</p>
+</li>
+<li><p>防止子类重写破坏内部逻辑、安全逻辑</p>
+</li>
+<li><p>少量 JIT 优化机会（不是主要目的）**</p>
+</li>
+<li><p>类是工具类、数据模型，设计上不需要扩展</p>
+</li>
+<li><p>防止子类重写破坏内部逻辑、安全逻辑</p>
+</li>
+<li><p>少量 JIT 优化机会（不是主要目的）<br><strong>密封方法</strong><br>前提链条：<code>virtual</code> → <code>override</code> → <code>sealed override</code></p>
+</li>
+</ul>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title">Base</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">virtual</span> <span class="keyword">void</span> <span class="title">Test</span>()</span> &#123; &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">A</span> : <span class="title">Base</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// 密封重写：A 的子类不能再重写 Test</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">sealed</span> <span class="keyword">override</span> <span class="keyword">void</span> <span class="title">Test</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">base</span>.Test();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">B</span> : <span class="title">A</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// public override void Test() &#123;&#125; // 报错：该成员已密封，不能重写</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<h2 id="4-2-6-派生类的构造函数"><a href="#4-2-6-派生类的构造函数" class="headerlink" title="4.2.6 派生类的构造函数"></a>4.2.6 派生类的构造函数</h2><p>略</p>
+<h1 id="4-3-修饰符"><a href="#4-3-修饰符" class="headerlink" title="4.3 修饰符"></a>4.3 修饰符</h1><h2 id="4-3-1-访问修饰符"><a href="#4-3-1-访问修饰符" class="headerlink" title="4.3.1 访问修饰符"></a>4.3.1 访问修饰符</h2><table>
+<thead>
+<tr>
+<th>修饰符</th>
+<th>应用于</th>
+<th>可访问范围</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>private</code></td>
+<td>类、结构体成员；嵌套类型</td>
+<td>仅当前类型内部</td>
+</tr>
+<tr>
+<td><code>private protected</code></td>
+<td>类成员（不能修饰顶级类型）</td>
+<td>当前类型 + <strong>同一程序集内</strong>的派生类；跨程序集子类不行</td>
+</tr>
+<tr>
+<td><code>protected</code></td>
+<td>类成员（不能修饰顶级类型）</td>
+<td>当前类型 + 所有派生类（允许跨程序集）</td>
+</tr>
+<tr>
+<td><code>internal</code></td>
+<td>顶级类型、类 &#x2F; 结构体成员</td>
+<td>同一个程序集内任意位置</td>
+</tr>
+<tr>
+<td><code>protected internal</code></td>
+<td>类成员、顶级类型</td>
+<td>同一程序集全部，<strong>或者</strong>其他程序集里的派生类（满足其一即可）</td>
+</tr>
+<tr>
+<td><code>public</code></td>
+<td>顶级类型、类 &#x2F; 结构体成员、接口成员</td>
+<td>任何程序集、任何位置均可访问</td>
+</tr>
+</tbody></table>
+<p>顶级类型、嵌套类型、类成员比较</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>定义位置</th>
+<th>默认访问修饰符</th>
+<th>允许的访问修饰符</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>顶级类型</td>
+<td>直接在命名空间下，不放在任何类 &#x2F; 结构体内部</td>
+<td><code>internal</code></td>
+<td><code>public</code>、<code>internal</code></td>
+</tr>
+<tr>
+<td>嵌套类型</td>
+<td>声明在另一个 class &#x2F;struct 内部</td>
+<td><code>private</code></td>
+<td><code>public</code>、<code>internal</code>、<code>protected</code>、<code>private protected</code>、<code>protected internal</code>、<code>private</code></td>
+</tr>
+<tr>
+<td>类成员（字段、方法、属性、事件、索引器等）</td>
+<td>在 class &#x2F;struct 里面，不是类型</td>
+<td><code>private</code></td>
+<td><code>public</code>、<code>internal</code>、<code>protected</code>、<code>private protected</code>、<code>protected internal</code>、<code>private</code></td>
+</tr>
+</tbody></table>
+<h2 id="4-3-2-其他修饰符"><a href="#4-3-2-其他修饰符" class="headerlink" title="4.3.2 其他修饰符"></a>4.3.2 其他修饰符</h2><table>
+<thead>
+<tr>
+<th>修饰符</th>
+<th>应用于</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>new</code></td>
+<td>类成员（方法、属性、索引器、事件）；也可用于泛型约束</td>
+<td>隐藏继承来的同名成员，不是多态重写；调用时看编译时类型，不看运行时实际类型</td>
+</tr>
+<tr>
+<td><code>static</code></td>
+<td>类、方法、字段、属性、事件、构造函数；局部类、局部方法等</td>
+<td>属于类型本身，不属于实例；不需要实例调用；静态构造函数只执行一次</td>
+</tr>
+<tr>
+<td><code>virtual</code></td>
+<td>方法、属性、索引器、事件</td>
+<td>标记为可被子类 <code>override</code> 重写，支持多态；不能和 <code>static / sealed / private</code> 搭配</td>
+</tr>
+<tr>
+<td><code>abstract</code></td>
+<td>类、方法、属性、索引器、事件</td>
+<td><code>abstract class</code> 抽象类不能实例化；抽象成员没有实现，必须由非抽象子类重写</td>
+</tr>
+<tr>
+<td><code>override</code></td>
+<td>方法、属性、索引器、事件</td>
+<td>重写基类的 <code>virtual</code> &#x2F; <code>abstract</code> 成员，实现多态；签名必须匹配</td>
+</tr>
+<tr>
+<td><code>sealed</code></td>
+<td>类；<code>override</code> 后的成员</td>
+<td><code>sealed class</code>：禁止被继承；<code>sealed override</code>：截断重写链，子类不能继续重写该成员</td>
+</tr>
+<tr>
+<td><code>extern</code></td>
+<td>仅静态[DIIImport]方法</td>
+<td>方法实现在外部，一般用于 P&#x2F;Invoke 调用 C&#x2F;C++ 原生函数；方法体以 <code>;</code> 结尾</td>
+</tr>
+</tbody></table>
+<h1 id="4-4-记录的继承"><a href="#4-4-记录的继承" class="headerlink" title="4.4 记录的继承"></a>4.4 记录的继承</h1><p>略</p>
+<h1 id="4-5-接口"><a href="#4-5-接口" class="headerlink" title="4.5 接口"></a>4.5 接口</h1><h2 id="4-5-1-预定义接口"><a href="#4-5-1-预定义接口" class="headerlink" title="4.5.1 预定义接口"></a>4.5.1 预定义接口</h2><p>略</p>
+<h2 id="4-5-2-使用接口进行依赖注入"><a href="#4-5-2-使用接口进行依赖注入" class="headerlink" title="4.5.2 使用接口进行依赖注入"></a>4.5.2 使用接口进行依赖注入</h2><figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title">ILogger</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">void</span> <span class="title">Log</span>(<span class="params"><span class="built_in">string</span> message</span>)</span>;</span><br><span class="line">&#125;</span><br><span class="line">  </span><br><span class="line"><span class="keyword">public</span> <span class="keyword">abstract</span> <span class="keyword">class</span> <span class="title">Shape</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">protected</span> ILogger logger;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">Shape</span>(<span class="params">ILogger logger</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">this</span>.logger = logger;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="function"><span class="keyword">protected</span> <span class="keyword">virtual</span> <span class="keyword">void</span> <span class="title">DisplayShape</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        logger.Log(<span class="string">&quot;Displaying shape&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Ellipse</span> : <span class="title">Shape</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">Ellipse</span>(<span class="params">ILogger logger</span>) : <span class="title">base</span>(<span class="params">logger</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="function"><span class="keyword">protected</span> <span class="keyword">override</span> <span class="keyword">void</span> <span class="title">DisplayShape</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        logger.Log(<span class="string">&quot;Displaying ellipse&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Draw</span>()</span> =&gt; DisplayShape();</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">ConsoleLogger</span> : <span class="title">ILogger</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Log</span>(<span class="params"><span class="built_in">string</span> message</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">       Console.WriteLine(message);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用</span></span><br><span class="line">        ILogger logger = <span class="keyword">new</span> ConsoleLogger();</span><br><span class="line"></span><br><span class="line">        Ellipse shape = <span class="keyword">new</span> Ellipse(logger);</span><br><span class="line"></span><br><span class="line">        shape.Draw();</span><br></pre></td></tr></table></figure>
+
+<h2 id="4-5-3-显示和隐式实现的接口"><a href="#4-5-3-显示和隐式实现的接口" class="headerlink" title="4.5.3 显示和隐式实现的接口"></a>4.5.3 显示和隐式实现的接口</h2><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>写法</th>
+<th>访问方式</th>
+<th>访问修饰</th>
+<th>特点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>隐式实现（默认）</strong></td>
+<td>直接写方法，不加接口名</td>
+<td>通过接口变量 &#x2F; 实例变量都可以调用</td>
+<td>正常 <code>public</code></td>
+<td>常用，实例直接就能调用</td>
+</tr>
+<tr>
+<td><strong>显式实现</strong></td>
+<td><code>void ITest.Foo()</code></td>
+<td><strong>只能通过接口类型变量调用</strong>，实例直接调用看不到</td>
+<td>不能写访问修饰符（默认私有）</td>
+<td>用来解决多接口同名冲突、不想对外暴露</td>
+</tr>
+<tr>
+<td><strong>隐式实现示例</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="title">ITest</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">void</span> <span class="title">Say</span>()</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">Demo</span> : <span class="title">ITest</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// 隐式实现</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Say</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">&quot;隐式实现&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用</span></span><br><span class="line">Demo d = <span class="keyword">new</span> Demo();</span><br><span class="line">d.Say();                 <span class="comment">// ✅ 实例直接调用</span></span><br><span class="line">ITest t = <span class="keyword">new</span> Demo();</span><br><span class="line">t.Say();                 <span class="comment">// ✅ 接口变量调用</span></span><br></pre></td></tr></table></figure>
+<p><strong>显式实现示例</strong></p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="title">ITest</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">void</span> <span class="title">Say</span>()</span>;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">Demo</span> : <span class="title">ITest</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// 显式实现：不能加 public</span></span><br><span class="line">    <span class="keyword">void</span> ITest.Say()</span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">&quot;显式实现&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">Demo d = <span class="keyword">new</span> Demo();</span><br><span class="line"><span class="comment">// d.Say(); // ❌ 编译报错，实例看不到这个方法</span></span><br><span class="line">ITest t = <span class="keyword">new</span> Demo();</span><br><span class="line">t.Say();     <span class="comment">// ✅ 只能转接口调用</span></span><br></pre></td></tr></table></figure>
+<p><strong>多接口同名冲突场景（显式实现最典型用途）</strong></p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">interface</span> <span class="title">IA</span> &#123; <span class="function"><span class="keyword">void</span> <span class="title">Test</span>()</span>; &#125;</span><br><span class="line"><span class="keyword">interface</span> <span class="title">IB</span> &#123; <span class="function"><span class="keyword">void</span> <span class="title">Test</span>()</span>; &#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">C</span> : <span class="title">IA</span>, <span class="title">IB</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">void</span> IA.Test()</span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">&quot;IA.Test&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">void</span> IB.Test()</span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">&quot;IB.Test&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">IA a = <span class="keyword">new</span> C();</span><br><span class="line">a.Test();</span><br><span class="line">IB b = <span class="keyword">new</span> C();</span><br><span class="line">b.Test();</span><br></pre></td></tr></table></figure>
+<p><strong>补充对比</strong></p>
+<ul>
+<li>隐式：对外公开，方便调用；多接口同名时会合并成一个实现。</li>
+<li>显式：隔离、隐藏，解决同名冲突；对外不污染类本身的公共方法。</li>
+</ul>
+<h2 id="4-5-4-对比接口和类"><a href="#4-5-4-对比接口和类" class="headerlink" title="4.5.4 对比接口和类"></a>4.5.4 对比接口和类</h2><p>略</p>
+<h2 id="4-5-5-默认接口方法"><a href="#4-5-5-默认接口方法" class="headerlink" title="4.5.5 默认接口方法"></a>4.5.5 默认接口方法</h2><p><strong>1、避免破坏性修改</strong></p>
+<blockquote>
+<p>什么是<strong>破坏性修改</strong>：<strong>接口一旦发布给别人使用，直接删、改已有成员，就是破坏性修改；使用者代码会编译失败或者运行异常。接口设计要尽量避开这件事。</strong></p>
+</blockquote>
+<p>对外提供的接口</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title">IDataReader</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="built_in">int</span> <span class="title">Read</span>()</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p><strong>方案一：接口扩展</strong></p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title">IDataReader</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="built_in">int</span> <span class="title">Read</span>()</span>;</span><br><span class="line">    <span class="comment">// 新增方法，给默认实现，老实现类不用改</span></span><br><span class="line">    <span class="function"><span class="keyword">void</span> <span class="title">Reset</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">&quot;default reset&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p><strong>方案二：新增接口，而不是改旧接口</strong></p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">interface</span> <span class="title">IDataReaderV2</span> : <span class="title">IDataReader</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">void</span> <span class="title">Reset</span>()</span>;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+<p><strong>方案三：扩展方法（适合不需要改变接口契约）</strong><br>如果只是增加辅助逻辑，优先写扩展方法，完全不改动接口本身。</p>
+<h2 id="4-5-6-泛型"><a href="#4-5-6-泛型" class="headerlink" title="4.5.6 泛型"></a>4.5.6 泛型</h2><blockquote>
+<p>泛型：把类型推迟到使用时指定，实现代码复用、类型安全、避免装箱。</p>
+</blockquote>
+<p><strong>约束表</strong></p>
+<table>
+<thead>
+<tr>
+<th>约束</th>
+<th>含义</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>where T : struct</code></td>
+<td>值类型约束，T 必须是<strong>非可空值类型</strong>（int、double、enum，不能是 <code>Nullable&lt;T&gt;</code>）</td>
+<td><code>void Test&lt;T&gt;() where T : struct</code></td>
+</tr>
+<tr>
+<td><code>where T : class</code></td>
+<td>引用类型约束；C#8+ 可配合 <code>class?</code> 允许可空引用类型</td>
+<td><code>void Test&lt;T&gt;() where T : class</code></td>
+</tr>
+<tr>
+<td><code>where T : class?</code></td>
+<td>引用类型，可以是 null</td>
+<td></td>
+</tr>
+<tr>
+<td><code>where T : notnull</code></td>
+<td>T 不能是 null；可以是值类型、非空引用类型</td>
+<td><code>where T : notnull</code></td>
+</tr>
+<tr>
+<td><code>where T : new()</code></td>
+<td>T 必须有<strong>无参公共构造函数</strong>；不能和 <code>struct</code> 之外的抽象类、带参构造类强制保证</td>
+<td><code>where T : new()</code></td>
+</tr>
+<tr>
+<td><code>where T : 基类名</code></td>
+<td>T 必须是这个类或者它的子类</td>
+<td><code>where T : Animal</code></td>
+</tr>
+<tr>
+<td><code>where T : 接口名</code></td>
+<td>T 必须实现该接口，可以多个接口</td>
+<td><code>where T : ICloneable</code></td>
+</tr>
+<tr>
+<td><code>where T : U</code></td>
+<td>T 必须是 U 或者 U 的子类（类型参数约束）</td>
+<td><code>where T : U</code></td>
+</tr>
+<tr>
+<td><strong>多条约束叠加</strong></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>顺序习惯：类 &#x2F; 基类 → 接口 → <code>new()</code>；<code>new()</code> 放最后</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Create</span>&lt;<span class="title">T</span>&gt;() <span class="keyword">where</span> T : Animal, IDisposable, <span class="keyword">new</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    T obj = <span class="keyword">new</span> T();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://kite-sky.github.io">断了线的风筝</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://kite-sky.github.io/2026/12/19/%E7%AC%AC4%E7%AB%A0-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%BC%96%E7%A8%8B/">https://kite-sky.github.io/2026/12/19/%E7%AC%AC4%E7%AB%A0-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%BC%96%E7%A8%8B/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://kite-sky.github.io" target="_blank">断了线的风筝</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="/img/avatar.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/19/%E7%AC%AC7%E7%AB%A0-%E5%A7%94%E6%89%98%E3%80%81lambda%E8%A1%A8%E8%BE%BE%E5%92%8C%E4%BA%8B%E4%BB%B6/" title="第7章-委托、lambda表达和事件"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">第7章-委托、lambda表达和事件</div></div><div class="info-2"><div class="info-item-1">7.1 引用方法略 7.2 委托参考：C# 委托（Delegate） | 菜鸟教程 参考：C# 委托、Action、Func、Event、Lambda 表达式详解（豆包总结） - 焦涛 - 博客园 委托是一种 引用类型，它专门用来「封装具有特定签名（参数列表+返回值）的方法」—— 可以把委托理解为「方法的契约」：只有符合契约的方法（参数类型&#x2F;数量、返回值一致）才能被委托引用。 委托的核心价值：将方法作为参数传递，实现代码的灵活性和解耦（比如回调函数场景）。  定义与使用步骤 步骤1：定义委托（声明”方法契约”） 语法：delegate 返回值类型 委托名(参数列表); 步骤2：实现符合契约的方法 步骤3：创建委托实例并绑定方法 步骤4：调用委托（间接调用绑定的方法）  经典示例：委托实现”计算回调” 需求：实现一个通用计算方法，支持动态传入「加法&#x2F;减法&#x2F;乘法」逻辑。 1234567891011121314151617181920212223242526272829303132333435363738394041// 1. 定义委托（契约：接收两个in...</div></div></div></a><a class="pagination-related" href="/2026/12/19/%E7%AC%AC5%E7%AB%A0-%E8%BF%90%E7%AE%97%E7%AC%A6%E5%92%8C%E7%B1%BB%E5%9E%8B%E5%BC%BA%E5%88%B6%E8%BD%AC%E6%8D%A2/" title="第5章-运算符和类型强制转换"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">第5章-运算符和类型强制转换</div></div><div class="info-2"><div class="info-item-1">5.1 运算符略 5.1.1 复合赋值运算符略 5.1.2 条件运算符略 5.1.3 checked和unchecked运算符把 checked &#x2F; unchecked 理解成：整数溢出警报开关。整数是有范围上限的，比如 int 最大是 2147483647。再加 1，就是溢出。有两种处理方式  checked：开警报 → 溢出就抛异常，程序直接告诉你出事了 unchecked：关警报 → 溢出不报错，二进制直接绕回去（补码环绕）两种写法 块写法（管大括号里面全部）  1234567891011checked&#123;    int a = int.MaxValue;    int b = a + 1; // 溢出，抛异常&#125;unchecked&#123;    int a = int.MaxValue;    int b = a + 1; // 不报错，数值绕回去&#125;  表达式写法（只管紧跟这一个式子） 12var r = checked(int.MaxValue + 1);var r2 = unchecked(int.MaxValue + 1); ...</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">断了线的风筝</div><div class="author-info-description">做一只断了线的风筝，不问归处，只渡人间烟火与风月。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">10</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Kite-sky"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/Kite-sky" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="https://space.bilibili.com/432422567" target="_blank" title="Bilibili"><i class="fab fa-bilibili" style="color: #00aeec;"></i></a><a class="social-icon" href="/about/" target="_blank" title="微信公众号"><i class="fab fa-weixin" style="color: #07c160;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到断了线的风筝，这里记录技术与生活的点滴 ✨</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#4-1-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1"><span class="toc-text">4.1 面向对象</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#4-2-%E7%B1%BB%E7%9A%84%E7%BB%A7%E6%89%BF"><span class="toc-text">4.2 类的继承</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#4-2-1-%E8%99%9A%E6%96%B9%E6%B3%95"><span class="toc-text">4.2.1 虚方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-2-2-%E9%9A%90%E8%97%8F%E6%96%B9%E6%B3%95"><span class="toc-text">4.2.2 隐藏方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-2-3-%E8%B0%83%E7%94%A8%E6%96%B9%E6%B3%95%E7%9A%84%E5%9F%BA%E7%B1%BB%E7%89%88"><span class="toc-text">4.2.3 调用方法的基类版</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-2-4-%E6%8A%BD%E8%B1%A1%E7%B1%BB%E5%92%8C%E6%8A%BD%E8%B1%A1%E6%96%B9%E6%B3%95"><span class="toc-text">4.2.4 抽象类和抽象方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-2-5-%E5%AF%86%E5%B0%81%E7%B1%BB%E5%92%8C%E5%AF%86%E5%B0%81%E6%96%B9%E6%B3%95"><span class="toc-text">4.2.5 密封类和密封方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-2-6-%E6%B4%BE%E7%94%9F%E7%B1%BB%E7%9A%84%E6%9E%84%E9%80%A0%E5%87%BD%E6%95%B0"><span class="toc-text">4.2.6 派生类的构造函数</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#4-3-%E4%BF%AE%E9%A5%B0%E7%AC%A6"><span class="toc-text">4.3 修饰符</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#4-3-1-%E8%AE%BF%E9%97%AE%E4%BF%AE%E9%A5%B0%E7%AC%A6"><span class="toc-text">4.3.1 访问修饰符</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-3-2-%E5%85%B6%E4%BB%96%E4%BF%AE%E9%A5%B0%E7%AC%A6"><span class="toc-text">4.3.2 其他修饰符</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#4-4-%E8%AE%B0%E5%BD%95%E7%9A%84%E7%BB%A7%E6%89%BF"><span class="toc-text">4.4 记录的继承</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#4-5-%E6%8E%A5%E5%8F%A3"><span class="toc-text">4.5 接口</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#4-5-1-%E9%A2%84%E5%AE%9A%E4%B9%89%E6%8E%A5%E5%8F%A3"><span class="toc-text">4.5.1 预定义接口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-5-2-%E4%BD%BF%E7%94%A8%E6%8E%A5%E5%8F%A3%E8%BF%9B%E8%A1%8C%E4%BE%9D%E8%B5%96%E6%B3%A8%E5%85%A5"><span class="toc-text">4.5.2 使用接口进行依赖注入</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-5-3-%E6%98%BE%E7%A4%BA%E5%92%8C%E9%9A%90%E5%BC%8F%E5%AE%9E%E7%8E%B0%E7%9A%84%E6%8E%A5%E5%8F%A3"><span class="toc-text">4.5.3 显示和隐式实现的接口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-5-4-%E5%AF%B9%E6%AF%94%E6%8E%A5%E5%8F%A3%E5%92%8C%E7%B1%BB"><span class="toc-text">4.5.4 对比接口和类</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-5-5-%E9%BB%98%E8%AE%A4%E6%8E%A5%E5%8F%A3%E6%96%B9%E6%B3%95"><span class="toc-text">4.5.5 默认接口方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-5-6-%E6%B3%9B%E5%9E%8B"><span class="toc-text">4.5.6 泛型</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/c#%E5%9F%BA%E7%A1%80%E5%AF%BC%E8%AF%BB/" title="C#基础导读">C#基础导读</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC12%E7%AB%A0-%E5%8F%8D%E5%B0%84%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E5%92%8C%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8/" title="第12章-反射、元数据和源代码生成器">第12章-反射、元数据和源代码生成器</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC10%E7%AB%A0-%E9%94%99%E8%AF%AF%E5%92%8C%E5%BC%82%E5%B8%B8/" title="第10章-错误和异常">第10章-错误和异常</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC14%E7%AB%A0-%E5%BA%93%E3%80%81%E7%A8%8B%E5%BA%8F%E9%9B%86%E3%80%81%E5%8C%85%E5%92%8Cnuget/" title="第14章-库、程序集、包和NuGet">第14章-库、程序集、包和NuGet</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC11%E7%AB%A0-%E4%BB%BB%E5%8A%A1%E5%92%8C%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B/" title="第11章-任务和异步编程">第11章-任务和异步编程</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/background.jpg);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 断了线的风筝</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.1.260810</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.1.260810"></script><script src="/js/main.js?v=5.7.1.260810"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"data-lang":"zh-CN","data-input-position":"top","data-loading":"lazy"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'Kite-sky/Kite-sky.github.io',
+      'data-repo-id': 'R_kgDOUCyM8A',
+      'data-category-id': 'DIC_kwDOUCyM8M4DMCMN',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !false) {
+    if (false) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script><script>L2Dwidget.init({model:{jsonPath:"https://cdn.jsdelivr.net/npm/live2d-widget-model-shizuku@1.0.5/assets/shizuku.model.json",scale:1},display:{position:"right",width:120,height:200,hOffset:20,vOffset:0},mobile:{show:false},react:{opacityDefault:0.8,opacityOnHover:1}});</script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.1.260810"></script></div></div></body></html>

@@ -1,0 +1,476 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>第9章-LINQ | 断了线的风筝</title><meta name="author" content="断了线的风筝"><meta name="copyright" content="断了线的风筝"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="9.1 LINQ概述参考：LINQ 教程 - LINQ教程 - 菜鸟教程 参考：C# LINQ 快速入门实战指南，建议收藏学习！ - 追逐时光者 - 博客园 参考：LINQ 查询运算符详解与使用示例 | LINQ 教程  Linq介绍 LINQ语言集成查询是一系列直接将查询功能集成到 C# 语言的技术统称。数据查询历来都表示为简单的字符串，没有编译时类型检查或 IntelliSense 支持。此外">
+<meta property="og:type" content="article">
+<meta property="og:title" content="第9章-LINQ">
+<meta property="og:url" content="https://kite-sky.github.io/2026/12/19/%E7%AC%AC9%E7%AB%A0-linq/index.html">
+<meta property="og:site_name" content="断了线的风筝">
+<meta property="og:description" content="9.1 LINQ概述参考：LINQ 教程 - LINQ教程 - 菜鸟教程 参考：C# LINQ 快速入门实战指南，建议收藏学习！ - 追逐时光者 - 博客园 参考：LINQ 查询运算符详解与使用示例 | LINQ 教程  Linq介绍 LINQ语言集成查询是一系列直接将查询功能集成到 C# 语言的技术统称。数据查询历来都表示为简单的字符串，没有编译时类型检查或 IntelliSense 支持。此外">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://kite-sky.github.io/img/avatar.png">
+<meta property="article:published_time" content="2026-12-18T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-19T06:33:23.680Z">
+<meta property="article:author" content="断了线的风筝">
+<meta property="article:tag" content="博客,NET,WPF,上位机,通信">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kite-sky.github.io/img/avatar.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "第9章-LINQ",
+  "url": "https://kite-sky.github.io/2026/12/19/%E7%AC%AC9%E7%AB%A0-linq/",
+  "image": "https://kite-sky.github.io/img/avatar.png",
+  "datePublished": "2026-12-18T16:00:00.000Z",
+  "dateModified": "2026-12-19T06:33:23.680Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "断了线的风筝",
+      "url": "https://kite-sky.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://kite-sky.github.io/2026/12/19/%E7%AC%AC9%E7%AB%A0-linq/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.1.260810"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '第9章-LINQ',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css?v=3"><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="断了线的风筝" type="application/atom+xml">
+</head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">10</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/background.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">断了线的风筝</span></a><a class="nav-page-title" href="/"><span class="site-name">第9章-LINQ</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">第9章-LINQ</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-19T06:33:23.680Z" title="更新于 2026-12-19 14:33:23">2026-12-19</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/C-%E5%9F%BA%E7%A1%80/">C#基础</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">3236</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>14 分钟</span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="9-1-LINQ概述"><a href="#9-1-LINQ概述" class="headerlink" title="9.1 LINQ概述"></a>9.1 LINQ概述</h1><p>参考：<a target="_blank" rel="noopener" href="https://www.cainiaojc.com/linq/">LINQ 教程 - LINQ教程 - 菜鸟教程</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/Can-daydayup/p/18824060">C# LINQ 快速入门实战指南，建议收藏学习！ - 追逐时光者 - 博客园</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://www.w3ccoo.com/linq/linq_query_operators.html">LINQ 查询运算符详解与使用示例 | LINQ 教程</a></p>
+<ol>
+<li><p><strong>Linq介绍</strong></p>
+<p>LINQ语言集成查询是一系列直接将查询功能集成到 C# 语言的技术统称。数据查询历来都表示为简单的字符串，没有编译时类型检查或 IntelliSense 支持。此外，需要针对每种类型的数据源了解不同的查询语言：SQL 数据库、XML 文档、各种 Web 服务等。然而，LINQ的出现改变了这一现状，它使查询成为了与类、方法和事件同等重要的高级语言构造。通过LINQ，开发者能够以声明性的方式查询和操作数据，极大地提高了开发效率和代码的可维护性。</p>
+</li>
+<li><p><strong>Linq特点</strong></p>
+<ul>
+<li><p>强类型：编译时验证查询逻辑，减少运行时错误。</p>
+</li>
+<li><p>延迟执行：LINQ查询通常是延迟执行的，即查询表达式本身不会立即执行，直到实际遍历结果时才触发查询。使用 <code>ToList()</code>、<code>ToArray()</code>、<code>ToDictionary()</code>、<code>FirstOrDefault()</code>等方法可立即执行。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 延迟查询</span></span><br><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">DeferredQuery</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> nameWithJ = <span class="keyword">from</span> name <span class="keyword">in</span> names</span><br><span class="line">                    <span class="keyword">where</span> name.StartsWith(<span class="string">&quot;J&quot;</span>)</span><br><span class="line">                    <span class="keyword">select</span> name;</span><br><span class="line">    Console.WriteLine(<span class="string">&quot;First iteration&quot;</span>);</span><br><span class="line">    <span class="keyword">foreach</span> (<span class="keyword">var</span> name <span class="keyword">in</span> nameWithJ) Console.WriteLine(name);</span><br><span class="line"></span><br><span class="line">    names.Add(<span class="string">&quot;Jack&quot;</span>);</span><br><span class="line">    names.Add(<span class="string">&quot;Jill&quot;</span>);</span><br><span class="line">    names.Add(<span class="string">&quot;John&quot;</span>);</span><br><span class="line">    names.Add(<span class="string">&quot;Denny&quot;</span>);</span><br><span class="line"></span><br><span class="line">    Console.WriteLine(<span class="string">&quot;\nSecond iteration&quot;</span>);</span><br><span class="line">    <span class="keyword">foreach</span> (<span class="keyword">var</span> name <span class="keyword">in</span> nameWithJ) Console.WriteLine(name);</span><br><span class="line">&#125;</span><br><span class="line"></span><br></pre></td></tr></table></figure></li>
+</ul>
+</li>
+</ol>
+<p> ⚠️<strong>调用扩展方法ToArray()、ToList()等可以改变延迟执行的特点</strong></p>
+<pre><code> <figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">DeferredQueryList</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> nameWithJ = (<span class="keyword">from</span> name <span class="keyword">in</span> names</span><br><span class="line">                     <span class="keyword">where</span> name.StartsWith(<span class="string">&quot;J&quot;</span>)</span><br><span class="line">                     <span class="keyword">select</span> name).ToList();</span><br><span class="line">    Console.WriteLine(<span class="string">&quot;First iteration&quot;</span>);</span><br><span class="line">    <span class="keyword">foreach</span> (<span class="keyword">var</span> name <span class="keyword">in</span> nameWithJ) Console.WriteLine(name);</span><br><span class="line"></span><br><span class="line">    names.Add(<span class="string">&quot;Jack&quot;</span>);</span><br><span class="line">    names.Add(<span class="string">&quot;Jill&quot;</span>);</span><br><span class="line">    names.Add(<span class="string">&quot;John&quot;</span>);</span><br><span class="line">    names.Add(<span class="string">&quot;Denny&quot;</span>);</span><br><span class="line"></span><br><span class="line">    Console.WriteLine(<span class="string">&quot;\nSecond iteration&quot;</span>);</span><br><span class="line">    <span class="keyword">foreach</span> (<span class="keyword">var</span> name <span class="keyword">in</span> nameWithJ) Console.WriteLine(name);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+</code></pre>
+<ul>
+<li>支持多种数据源：LINQ可以用于查询多种数据源，如<code>LINQ to Objects、LINQ to XML、LINQ to SQL、LINQ to Entities（Entity Framework）</code>等。</li>
+</ul>
+<ol start="3">
+<li><p><strong>where和Where0区别</strong></p>
+<p><strong>这两种 <code>where</code>&#x2F;<code>Where</code> 本质上是等价的，没有功能上的区别</strong>，只是 LINQ 的两种不同书写形式（查询表达式 vs 方法语法），最终都会被编译器编译成相同的 IL 代码。</p>
+<ul>
+<li><strong>核心区别：语法形式不同</strong></li>
+</ul>
+</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>查询表达式（查询语法）</th>
+<th>方法表达式（方法语法）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>风格</td>
+<td>声明式，类似 SQL</td>
+<td>链式调用，扩展方法</td>
+</tr>
+<tr>
+<td>形式</td>
+<td><code>where</code>、<code>select</code>、<code>group by</code>、<code>join</code> 等关键字</td>
+<td><code>Where()</code>、<code>Select()</code>、<code>GroupBy()</code>、<code>Join()</code></td>
+</tr>
+<tr>
+<td>底层</td>
+<td>编译器编译时转为对应的扩展方法</td>
+<td>直接调用扩展方法</td>
+</tr>
+<tr>
+<td>可读性</td>
+<td>多表连接、分组、复杂筛选时更直观</td>
+<td>简单筛选、组合、和其他方法链式拼接更灵活</td>
+</tr>
+<tr>
+<td>灵活性</td>
+<td>部分操作没有对应关键字，必须换回方法语法</td>
+<td>全部 LINQ 操作都支持，可自由组合</td>
+</tr>
+<tr>
+<td>示例</td>
+<td><code>var q = from x in list where x&gt;0 select x;</code></td>
+<td><code>var q = list.Where(x=&gt;x&gt;0).Select(x=&gt;x);</code></td>
+</tr>
+</tbody></table>
+<ul>
+<li><strong>代码示例验证等价性</strong></li>
+</ul>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 示例数据</span></span><br><span class="line"><span class="keyword">private</span> List&lt;<span class="built_in">string</span>&gt; names = <span class="keyword">new</span> List&lt;<span class="built_in">string</span>&gt; &#123; <span class="string">&quot;Alice&quot;</span>, <span class="string">&quot;Bob&quot;</span>, <span class="string">&quot;Charlie&quot;</span>, <span class="string">&quot;David&quot;</span> &#125;;</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">TestWhere</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// 1. 查询表达式：where 关键字</span></span><br><span class="line">    <span class="keyword">var</span> querySyntax = <span class="keyword">from</span> name <span class="keyword">in</span> names</span><br><span class="line">                      <span class="keyword">where</span> name.Contains(<span class="string">&#x27;a&#x27;</span>)</span><br><span class="line">                      <span class="keyword">select</span> name;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 2. 方法语法：Where 扩展方法（Lambda 表达式作为参数）</span></span><br><span class="line">    <span class="keyword">var</span> methodSyntax = names.Where(name =&gt; name.Contains(<span class="string">&#x27;a&#x27;</span>));</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 输出结果（两者完全相同）</span></span><br><span class="line">    Console.WriteLine(<span class="string">&quot;查询表达式结果：&quot;</span>);</span><br><span class="line">    <span class="keyword">foreach</span> (<span class="keyword">var</span> name <span class="keyword">in</span> querySyntax) Console.WriteLine(name);  <span class="comment">// Charlie David</span></span><br><span class="line"></span><br><span class="line">    Console.WriteLine(<span class="string">&quot;\n方法语法结果：&quot;</span>);</span><br><span class="line">    <span class="keyword">foreach</span> (<span class="keyword">var</span> name <span class="keyword">in</span> methodSyntax) Console.WriteLine(name); <span class="comment">// Charlie David</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><p><strong>关键细节解释</strong></p>
+<ul>
+<li><p><strong>编译器的 “翻译” 行为</strong>：当你写 <code>from name in names where name.Contains(&#39;a&#39;) select name</code> 时，C# 编译器会自动将其转换为 <code>names.Where(name =&gt; name.Contains(&#39;a&#39;))</code>，最终执行的是同一个 <code>Where</code> 扩展方法。</p>
+</li>
+<li><p><strong>大小写差异</strong>：<code>where</code> 是 C# 语言的关键字（固定小写），而 <code>Where</code> 是 <code>Enumerable</code>&#x2F;<code>Queryable</code> 类的扩展方法名（遵循 Pascal 命名法，首字母大写）。</p>
+</li>
+</ul>
+</li>
+</ul>
+<h1 id="9-2-标准的查询操作符"><a href="#9-2-标准的查询操作符" class="headerlink" title="9.2 标准的查询操作符"></a>9.2 标准的查询操作符</h1><p>参考：[<a target="_blank" rel="noopener" href="https://www.cnblogs.com/liqingwen/p/5801249.html">C#] 进阶 - LINQ 标准查询操作概述 - 反骨仔 - 博客园</a>‘’‘</p>
+<h1 id="9-3-并行LINQ"><a href="#9-3-并行LINQ" class="headerlink" title="9.3 并行LINQ"></a>9.3 并行LINQ</h1><h2 id="9-3-1-并行查询"><a href="#9-3-1-并行查询" class="headerlink" title="9.3.1 并行查询"></a>9.3.1 并行查询</h2><p>参考：<a target="_blank" rel="noopener" href="https://blog.csdn.net/m0_74012714/article/details/149978686">C#Linq查询(十一):并行 LINQ（PLINQ）-CSDN博客</a></p>
+<h2 id="9-3-2-取消"><a href="#9-3-2-取消" class="headerlink" title="9.3.2 取消"></a>9.3.2 取消</h2><p>.NET提供了一种标准方式，用来取消长时间运行的任务。这也适用于并行linq。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">async</span> Task <span class="title">UseCancellation</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">try</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="comment">// 1. 准备模拟数据源（1000条数据，模拟需要切片处理的场景）</span></span><br><span class="line">        <span class="keyword">var</span> dataSource = Enumerable.Range(<span class="number">1</span>, <span class="number">1000</span>).ToList();</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 2. 创建取消令牌源（设置超时取消，或手动触发取消）</span></span><br><span class="line">        <span class="keyword">using</span> <span class="keyword">var</span> cts = <span class="keyword">new</span> CancellationTokenSource();</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 模拟：2秒后自动取消（也可以通过用户输入/按钮手动取消）</span></span><br><span class="line">        cts.CancelAfter(TimeSpan.FromSeconds(<span class="number">10</span>));</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 3. PLINQ 并行查询 + 取消令牌 + 切片处理</span></span><br><span class="line">        <span class="keyword">var</span> processingTask = Task.Run(() =&gt;</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="comment">// 切片逻辑：按每100条为一个切片，并行处理每个切片</span></span><br><span class="line">            <span class="keyword">var</span> result = dataSource</span><br><span class="line">                .AsParallel()                  <span class="comment">// 开启并行查询</span></span><br><span class="line">                .WithCancellation(cts.Token)   <span class="comment">// 绑定取消令牌</span></span><br><span class="line">                .WithDegreeOfParallelism(<span class="number">4</span>)    <span class="comment">// 限制并行度（可选，避免过度占用资源）</span></span><br><span class="line">                .GroupBy(num =&gt; (num - <span class="number">1</span>) / <span class="number">100</span>) <span class="comment">// 按每100条分组（切片）</span></span><br><span class="line">                .Select(<span class="keyword">group</span> =&gt; <span class="keyword">new</span></span><br><span class="line">                &#123;</span><br><span class="line">                    SliceNumber = <span class="keyword">group</span>.Key + <span class="number">1</span>, <span class="comment">// 切片编号（从1开始）</span></span><br><span class="line">                    SliceData = <span class="keyword">group</span>.ToList(),  <span class="comment">// 切片数据</span></span><br><span class="line">                    Sum = <span class="keyword">group</span>.Sum(),           <span class="comment">// 切片内数据求和（模拟处理逻辑）</span></span><br><span class="line">                    ProcessedBy = Thread.CurrentThread.ManagedThreadId <span class="comment">// 处理线程ID</span></span><br><span class="line">                &#125;)</span><br><span class="line">                .ToList(); <span class="comment">// 执行查询（PLINQ 延迟执行，ToList 触发执行）</span></span><br><span class="line"></span><br><span class="line">            <span class="comment">// 输出处理结果（如果未被取消）</span></span><br><span class="line">            Console.WriteLine(<span class="string">$&quot;成功处理 <span class="subst">&#123;result.Count&#125;</span> 个切片&quot;</span>);</span><br><span class="line">            <span class="keyword">foreach</span> (<span class="keyword">var</span> slice <span class="keyword">in</span> result) <span class="comment">// 只输出前3个切片</span></span><br><span class="line">            &#123;</span><br><span class="line">                Console.WriteLine(<span class="string">$&quot;切片 <span class="subst">&#123;slice.SliceNumber&#125;</span> | 求和：<span class="subst">&#123;slice.Sum&#125;</span> | 处理线程：<span class="subst">&#123;slice.ProcessedBy&#125;</span>&quot;</span>);</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;, cts.Token);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 等待处理完成（或捕获取消异常）</span></span><br><span class="line">        <span class="keyword">await</span> processingTask;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">catch</span> (OperationCanceledException ex)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="comment">// 捕获取消异常，优雅处理</span></span><br><span class="line">        Console.WriteLine(<span class="string">$&quot;\n查询已被取消：<span class="subst">&#123;ex.Message&#125;</span>&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">catch</span> (AggregateException ex)</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="comment">// PLINQ 的取消异常可能包装在 AggregateException 中，需要解包</span></span><br><span class="line">        <span class="keyword">if</span> (ex.InnerException <span class="keyword">is</span> OperationCanceledException cancelEx)</span><br><span class="line">        &#123;</span><br><span class="line">            Console.WriteLine(<span class="string">$&quot;\n并行查询被取消：<span class="subst">&#123;cancelEx.Message&#125;</span>&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">else</span></span><br><span class="line">        &#123;</span><br><span class="line">            Console.WriteLine(<span class="string">$&quot;\n处理出错：<span class="subst">&#123;ex.Message&#125;</span>&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">    <span class="keyword">catch</span> (Exception ex)</span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">$&quot;\n未知错误：<span class="subst">&#123;ex.Message&#125;</span>&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    Console.WriteLine(<span class="string">&quot;\n程序结束&quot;</span>);</span><br><span class="line">    Console.ReadKey();</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h1 id="9-4-表达式树"><a href="#9-4-表达式树" class="headerlink" title="9.4 表达式树"></a>9.4 表达式树</h1><p>参考：<a target="_blank" rel="noopener" href="https://learn.microsoft.com/zh-cn/dotnet/csharp/advanced-topics/expression-trees/expression-trees-building">生成表达式树 - C# | Microsoft Learn</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://zhaorong.me/docs/csharp_expression">C# 表达式树</a></p>
+<p> 下面是平常使用最多的表达式</p>
+<blockquote>
+<p>ConstantExpression：常量表达式</p>
+<p>ParameterExpression：参数表达式</p>
+<p>UnaryExpression：一元运算符表达式</p>
+<p>BinaryExpression：二元运算符表达式</p>
+<p>TypeBinaryExpression：is运算符表达式</p>
+<p>ConditionalExpression：条件表达式</p>
+<p>MemberExpression：访问字段或属性表达式</p>
+<p>MethodCallExpression：调用成员函数表达式</p>
+<p><code>Expression&lt;TDelegate&gt;</code>：委托表达式</p>
+</blockquote>
+<p>表达式树是 C# 中一个非常核心且稍进阶的特性，它本质上是将代码以<strong>数据结构的形式表示</strong>（而不是直接执行），可以让你在运行时动态创建、修改和执行代码逻辑。下面我会从基础概念到实战示例，一步步讲清楚表达式树的核心内容。</p>
+<h3 id="一、核心概念：什么是表达式树？"><a href="#一、核心概念：什么是表达式树？" class="headerlink" title="一、核心概念：什么是表达式树？"></a>一、核心概念：什么是表达式树？</h3><p>简单来说：</p>
+<p><strong>普通代码</strong>：<code>a + b</code> 会直接被编译器编译成 IL 指令，运行时执行计算；<br><strong>表达式树</strong>：<code>Expression&lt;Func&lt;int, int, int&gt;&gt; add = (a, b) =&gt; a + b;</code> 会被编译器转换成一个<strong>树形数据结构</strong>，描述 “取两个 int 参数，执行加法运算并返回结果” 这个逻辑，而不是直接执行加法。</p>
+<p>这个树形结构由 <code>System.Linq.Expressions</code> 命名空间下的类（如 <code>ParameterExpression</code>、<code>BinaryExpression</code>、<code>LambdaExpression</code> 等）组成，你可以像操作普通对象一样遍历、修改它，甚至动态编译执行。</p>
+<h4 id="关键特性："><a href="#关键特性：" class="headerlink" title="关键特性："></a>关键特性：</h4><ol>
+<li>表达式树是<strong>不可变的</strong>（创建后无法修改，只能创建新的）；</li>
+<li>主要用于<strong>动态构建查询 &#x2F; 逻辑</strong>（如 LINQ to SQL、EF Core）；</li>
+<li>只能表示 “表达式”（有返回值的逻辑），不能表示 “语句”（如 if 块、循环，C# 7.0+ 有限支持）。</li>
+</ol>
+<h3 id="二、基础用法：创建和执行表达式树"><a href="#二、基础用法：创建和执行表达式树" class="headerlink" title="二、基础用法：创建和执行表达式树"></a>二、基础用法：创建和执行表达式树</h3><h4 id="1-两种创建方式"><a href="#1-两种创建方式" class="headerlink" title="1. 两种创建方式"></a>1. 两种创建方式</h4><h5 id="方式-1：Lambda-表达式自动转换（最简洁）"><a href="#方式-1：Lambda-表达式自动转换（最简洁）" class="headerlink" title="方式 1：Lambda 表达式自动转换（最简洁）"></a>方式 1：Lambda 表达式自动转换（最简洁）</h5><p>编译器会自动将符合规则的 Lambda 表达式转换成表达式树：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System;</span><br><span class="line"><span class="keyword">using</span> System.Linq.Expressions;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 定义一个表示“加法”的表达式树</span></span><br><span class="line">Expression&lt;Func&lt;<span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>&gt;&gt; addExpr = (a, b) =&gt; a + b;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 打印表达式树的结构（直观看到树形数据）</span></span><br><span class="line">Console.WriteLine(<span class="string">&quot;表达式树结构：&quot;</span>);</span><br><span class="line">Console.WriteLine(addExpr.ToString()); <span class="comment">// 输出：(a, b) =&gt; (a + b)</span></span><br></pre></td></tr></table></figure>
+
+<h5 id="方式-2：手动构建（底层原理，适合动态创建）"><a href="#方式-2：手动构建（底层原理，适合动态创建）" class="headerlink" title="方式 2：手动构建（底层原理，适合动态创建）"></a>方式 2：手动构建（底层原理，适合动态创建）</h5><p>手动拼接表达式树的节点，还原上面的加法逻辑：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 1. 创建参数节点：a 和 b（类型为int）</span></span><br><span class="line">ParameterExpression paramA = Expression.Parameter(<span class="keyword">typeof</span>(<span class="built_in">int</span>), <span class="string">&quot;a&quot;</span>);</span><br><span class="line">ParameterExpression paramB = Expression.Parameter(<span class="keyword">typeof</span>(<span class="built_in">int</span>), <span class="string">&quot;b&quot;</span>);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 2. 创建二进制运算节点：a + b</span></span><br><span class="line">BinaryExpression addOperation = Expression.Add(paramA, paramB);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 创建Lambda表达式树：将参数和运算绑定</span></span><br><span class="line">Expression&lt;Func&lt;<span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>&gt;&gt; addExprManual = </span><br><span class="line">    Expression.Lambda&lt;Func&lt;<span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>&gt;&gt;(addOperation, paramA, paramB);</span><br><span class="line"></span><br><span class="line"><span class="comment">// 验证结果</span></span><br><span class="line">Console.WriteLine(<span class="string">&quot;手动构建的表达式树：&quot;</span>);</span><br><span class="line">Console.WriteLine(addExprManual.ToString()); <span class="comment">// 输出：(a, b) =&gt; (a + b)</span></span><br></pre></td></tr></table></figure>
+
+<h4 id="2-执行表达式树"><a href="#2-执行表达式树" class="headerlink" title="2. 执行表达式树"></a>2. 执行表达式树</h4><p>表达式树本身只是 “数据”，需要编译成委托才能执行：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 编译表达式树为委托</span></span><br><span class="line">Func&lt;<span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>&gt; addFunc = addExpr.Compile();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 执行委托</span></span><br><span class="line"><span class="built_in">int</span> result = addFunc(<span class="number">5</span>, <span class="number">3</span>);</span><br><span class="line">Console.WriteLine(<span class="string">$&quot;5 + 3 = <span class="subst">&#123;result&#125;</span>&quot;</span>); <span class="comment">// 输出：5 + 3 = 8</span></span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="三、进阶示例：动态构建条件表达式"><a href="#三、进阶示例：动态构建条件表达式" class="headerlink" title="三、进阶示例：动态构建条件表达式"></a>三、进阶示例：动态构建条件表达式</h3><p>实际开发中，表达式树常用于动态构建查询条件（如 EF Core 的 Where 条件）。下面演示动态创建 “年龄大于指定值且姓名包含指定字符” 的表达式：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 定义实体类</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">User</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Name &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Age &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">Program</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="comment">// 动态参数：要匹配的年龄和姓名关键词</span></span><br><span class="line">        <span class="built_in">int</span> minAge = <span class="number">18</span>;</span><br><span class="line">        <span class="built_in">string</span> nameKeyword = <span class="string">&quot;张&quot;</span>;</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 1. 创建参数节点：User类型的参数 x</span></span><br><span class="line">        ParameterExpression userParam = Expression.Parameter(<span class="keyword">typeof</span>(User), <span class="string">&quot;x&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 2. 构建条件1：x.Age &gt; minAge</span></span><br><span class="line">        MemberExpression ageProperty = Expression.Property(userParam, <span class="keyword">nameof</span>(User.Age));</span><br><span class="line">        ConstantExpression minAgeConst = Expression.Constant(minAge);</span><br><span class="line">        BinaryExpression ageCondition = Expression.GreaterThan(ageProperty, minAgeConst);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 3. 构建条件2：x.Name.Contains(nameKeyword)</span></span><br><span class="line">        MemberExpression nameProperty = Expression.Property(userParam, <span class="keyword">nameof</span>(User.Name));</span><br><span class="line">        ConstantExpression nameKeywordConst = Expression.Constant(nameKeyword);</span><br><span class="line">        MethodInfo containsMethod = <span class="keyword">typeof</span>(<span class="built_in">string</span>).GetMethod(<span class="string">&quot;Contains&quot;</span>, <span class="keyword">new</span>[] &#123; <span class="keyword">typeof</span>(<span class="built_in">string</span>) &#125;);</span><br><span class="line">        MethodCallExpression nameCondition = Expression.Call(nameProperty, containsMethod, nameKeywordConst);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 4. 组合条件：条件1 &amp;&amp; 条件2</span></span><br><span class="line">        BinaryExpression combinedCondition = Expression.AndAlso(ageCondition, nameCondition);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 5. 构建Lambda表达式：x =&gt; x.Age &gt; 18 &amp;&amp; x.Name.Contains(&quot;张&quot;)</span></span><br><span class="line">        Expression&lt;Func&lt;User, <span class="built_in">bool</span>&gt;&gt; whereExpr = </span><br><span class="line">            Expression.Lambda&lt;Func&lt;User, <span class="built_in">bool</span>&gt;&gt;(combinedCondition, userParam);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 打印表达式树</span></span><br><span class="line">        Console.WriteLine(<span class="string">&quot;动态构建的查询条件：&quot;</span>);</span><br><span class="line">        Console.WriteLine(whereExpr.ToString()); </span><br><span class="line">        <span class="comment">// 输出：x =&gt; ((x.Age &gt; 18) AndAlso x.Name.Contains(&quot;张&quot;))</span></span><br><span class="line"></span><br><span class="line">        <span class="comment">// 6. 执行表达式（模拟EF Core查询）</span></span><br><span class="line">        <span class="keyword">var</span> users = <span class="keyword">new</span> List&lt;User&gt;</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">new</span> User &#123; Name = <span class="string">&quot;张三&quot;</span>, Age = <span class="number">20</span> &#125;,</span><br><span class="line">            <span class="keyword">new</span> User &#123; Name = <span class="string">&quot;李四&quot;</span>, Age = <span class="number">17</span> &#125;,</span><br><span class="line">            <span class="keyword">new</span> User &#123; Name = <span class="string">&quot;张伟&quot;</span>, Age = <span class="number">25</span> &#125;</span><br><span class="line">        &#125;;</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 编译表达式并过滤数据</span></span><br><span class="line">        <span class="keyword">var</span> filteredUsers = users.Where(whereExpr.Compile()).ToList();</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 输出结果</span></span><br><span class="line">        Console.WriteLine(<span class="string">&quot;\n符合条件的用户：&quot;</span>);</span><br><span class="line">        <span class="keyword">foreach</span> (<span class="keyword">var</span> user <span class="keyword">in</span> filteredUsers)</span><br><span class="line">        &#123;</span><br><span class="line">            Console.WriteLine(<span class="string">$&quot;<span class="subst">&#123;user.Name&#125;</span> - <span class="subst">&#123;user.Age&#125;</span>岁&quot;</span>);</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="comment">// 输出：</span></span><br><span class="line">        <span class="comment">// 张三 - 20岁</span></span><br><span class="line">        <span class="comment">// 张伟 - 25岁</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h4 id="关键代码解释："><a href="#关键代码解释：" class="headerlink" title="关键代码解释："></a>关键代码解释：</h4><ul>
+<li><code>Expression.Parameter</code>：创建表达式的输入参数（如 <code>x</code>）；</li>
+<li><code>Expression.Property</code>：访问对象的属性（如 <code>x.Age</code>）；</li>
+<li><code>Expression.Constant</code>：创建常量值（如 <code>18</code>、<code>&quot;张&quot;</code>）；</li>
+<li><code>Expression.Call</code>：调用方法（如 <code>string.Contains</code>）；</li>
+<li><code>Expression.AndAlso</code>：逻辑与（短路运算，对应 <code>&amp;&amp;</code>）；</li>
+<li><code>Expression.Lambda</code>：将条件绑定到参数，形成完整的 Lambda 表达式树。</li>
+</ul>
+<hr>
+<h3 id="四、表达式树的典型应用场景"><a href="#四、表达式树的典型应用场景" class="headerlink" title="四、表达式树的典型应用场景"></a>四、表达式树的典型应用场景</h3><ol>
+<li><p><strong>LINQ 提供程序（如 EF Core）</strong>：</p>
+<p>EF Core 会解析表达式树，将 C# 代码转换成 SQL 语句（比如 <code>Where(x =&gt; x.Age &gt; 18)</code> 转成 <code>WHERE Age &gt; 18</code>），而不是在内存中执行过滤。</p>
+</li>
+<li><p><strong>动态查询 &#x2F; 过滤</strong>：</p>
+<p>当查询条件需要根据用户输入（如前端筛选）动态生成时，表达式树是最佳选择（避免拼接字符串 SQL）。</p>
+</li>
+<li><p><strong>ORM 框架 &#x2F; 序列化</strong>：</p>
+<p>很多框架用表达式树解析属性访问逻辑（如 AutoMapper 映射规则、Json 序列化规则）。</p>
+</li>
+<li><p><strong>动态代码生成</strong>：</p>
+<p>运行时动态创建方法 &#x2F; 逻辑，替代反射（性能更高）。</p>
+</li>
+</ol>
+<hr>
+<h3 id="五、注意事项"><a href="#五、注意事项" class="headerlink" title="五、注意事项"></a>五、注意事项</h3><ol>
+<li><strong>性能</strong>：表达式树的 <code>Compile()</code> 方法开销较大（首次编译慢），建议缓存编译后的委托；</li>
+<li><strong>不可变性</strong>：表达式树创建后无法修改，如需调整逻辑，需重新创建节点；</li>
+<li><strong>语法限制</strong>：表达式树只能表示 “表达式”，不能直接包含 <code>if</code>、<code>for</code> 等语句（可通过 <code>Expression.Condition</code> 模拟简单条件）；</li>
+<li><strong>调试</strong>：可通过 <code>ToString()</code> 打印表达式树结构，或使用调试器查看节点属性。</li>
+</ol>
+<hr>
+<h3 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h3><ol>
+<li>表达式树是<strong>代码的结构化表示</strong>（数据），而非可执行代码，需编译成委托才能运行；</li>
+<li>核心用途是<strong>动态构建逻辑 &#x2F; 查询</strong>（如 EF Core 的 SQL 转换、动态过滤），替代硬编码或反射；</li>
+<li>创建方式分两种：Lambda 自动转换（简洁）、手动拼接节点（灵活），实际开发中优先用 Lambda 方式，动态场景再手动构建。</li>
+</ol>
+<h1 id="9-5-IEnumerable和IQueryable"><a href="#9-5-IEnumerable和IQueryable" class="headerlink" title="9.5 IEnumerable和IQueryable"></a>9.5 IEnumerable和IQueryable</h1><p>参考：<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/237238859">(95 封私信 &#x2F; 80 条消息) 深入理解C#的IEnumerable和IQueryable两接口的区别 - 知乎</a></p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://kite-sky.github.io">断了线的风筝</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://kite-sky.github.io/2026/12/19/%E7%AC%AC9%E7%AB%A0-linq/">https://kite-sky.github.io/2026/12/19/%E7%AC%AC9%E7%AB%A0-linq/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://kite-sky.github.io" target="_blank">断了线的风筝</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="/img/avatar.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/19/%E9%99%841-di%E4%B8%AD%E7%9A%84option/" title="附1-DI中的option"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">附1-DI中的option</div></div><div class="info-2"><div class="info-item-1">Options 配置注入机制 · 手写等价版理解 整理自对话中「还是没理解 option 怎么注入的」这一轮内容。把框架藏起来的东西手写出来，看清 options 参数到底是谁造的、值是怎么进去的。   1. 先说”注入”到底注入的是什么构造函数写的是： 1public GreetingService(IOptions&lt;GreetingServiceOptions&gt; options)  注入的不是 GreetingServiceOptions，而是一个 IOptions&lt;GreetingServiceOptions&gt; 类型的”包装盒”。GreetingServiceOptions 只是这个盒子里装着的东西。容器看到你要这个盒子，就自动给你一个——这就是”注入”。  2. 把框架手写出来（简化等价版）下面这段不是框架源码，是把框架干的事等价地展开： 1234567891011121314151617181920212223242526// 1. 盒子接口：只有一个 Value 属性public interface IOptions&lt;T&gt; &#12...</div></div></div></a><a class="pagination-related" href="/2026/12/19/%E7%AC%AC8%E7%AB%A0-%E9%9B%86%E5%90%88/" title="第8章-集合"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">第8章-集合</div></div><div class="info-2"><div class="info-item-1">参考：C#.Net筑基-集合知识全解 - 安木夕 - 博客园 8.1 概述略 8.2 集合接口和类型C# 核心集合接口与实现类型对照表    接口分类 接口名称 核心定义 核心特性 典型实现类型    基础可枚举 IEnumerable&lt;T&gt; 提供枚举能力，支持 foreach 遍历 只读、延迟枚举、无索引访问 所有集合类型（List&lt;T&gt;&#x2F;Dictionary&lt;TKey,TValue&gt;&#x2F;HashSet&lt;T&gt; 等）   可集合操作 ICollection&lt;T&gt; 继承 IEnumerable&lt;T&gt;，定义集合的基础操作（增 &#x2F; 删 &#x2F; 计数） 可修改、无索引访问、含元素计数 List&lt;T&gt;&#x2F;HashSet&lt;T&gt;&#x2F;Queue&lt;T&gt;&#x2F;Stack&lt;T&gt;   可索引访问 IList&lt;T&gt; 继承 ICollection&lt;T&gt;，支持索引访问（[]）和指定位置操作 可索引、可排序、有序集...</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">断了线的风筝</div><div class="author-info-description">做一只断了线的风筝，不问归处，只渡人间烟火与风月。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">10</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Kite-sky"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/Kite-sky" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="https://space.bilibili.com/432422567" target="_blank" title="Bilibili"><i class="fab fa-bilibili" style="color: #00aeec;"></i></a><a class="social-icon" href="/about/" target="_blank" title="微信公众号"><i class="fab fa-weixin" style="color: #07c160;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到断了线的风筝，这里记录技术与生活的点滴 ✨</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#9-1-LINQ%E6%A6%82%E8%BF%B0"><span class="toc-text">9.1 LINQ概述</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#9-2-%E6%A0%87%E5%87%86%E7%9A%84%E6%9F%A5%E8%AF%A2%E6%93%8D%E4%BD%9C%E7%AC%A6"><span class="toc-text">9.2 标准的查询操作符</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#9-3-%E5%B9%B6%E8%A1%8CLINQ"><span class="toc-text">9.3 并行LINQ</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#9-3-1-%E5%B9%B6%E8%A1%8C%E6%9F%A5%E8%AF%A2"><span class="toc-text">9.3.1 并行查询</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-3-2-%E5%8F%96%E6%B6%88"><span class="toc-text">9.3.2 取消</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#9-4-%E8%A1%A8%E8%BE%BE%E5%BC%8F%E6%A0%91"><span class="toc-text">9.4 表达式树</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E6%A0%B8%E5%BF%83%E6%A6%82%E5%BF%B5%EF%BC%9A%E4%BB%80%E4%B9%88%E6%98%AF%E8%A1%A8%E8%BE%BE%E5%BC%8F%E6%A0%91%EF%BC%9F"><span class="toc-text">一、核心概念：什么是表达式树？</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E7%89%B9%E6%80%A7%EF%BC%9A"><span class="toc-text">关键特性：</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BA%8C%E3%80%81%E5%9F%BA%E7%A1%80%E7%94%A8%E6%B3%95%EF%BC%9A%E5%88%9B%E5%BB%BA%E5%92%8C%E6%89%A7%E8%A1%8C%E8%A1%A8%E8%BE%BE%E5%BC%8F%E6%A0%91"><span class="toc-text">二、基础用法：创建和执行表达式树</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#1-%E4%B8%A4%E7%A7%8D%E5%88%9B%E5%BB%BA%E6%96%B9%E5%BC%8F"><span class="toc-text">1. 两种创建方式</span></a><ol class="toc-child"><li class="toc-item toc-level-5"><a class="toc-link" href="#%E6%96%B9%E5%BC%8F-1%EF%BC%9ALambda-%E8%A1%A8%E8%BE%BE%E5%BC%8F%E8%87%AA%E5%8A%A8%E8%BD%AC%E6%8D%A2%EF%BC%88%E6%9C%80%E7%AE%80%E6%B4%81%EF%BC%89"><span class="toc-text">方式 1：Lambda 表达式自动转换（最简洁）</span></a></li><li class="toc-item toc-level-5"><a class="toc-link" href="#%E6%96%B9%E5%BC%8F-2%EF%BC%9A%E6%89%8B%E5%8A%A8%E6%9E%84%E5%BB%BA%EF%BC%88%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%EF%BC%8C%E9%80%82%E5%90%88%E5%8A%A8%E6%80%81%E5%88%9B%E5%BB%BA%EF%BC%89"><span class="toc-text">方式 2：手动构建（底层原理，适合动态创建）</span></a></li></ol></li><li class="toc-item toc-level-4"><a class="toc-link" href="#2-%E6%89%A7%E8%A1%8C%E8%A1%A8%E8%BE%BE%E5%BC%8F%E6%A0%91"><span class="toc-text">2. 执行表达式树</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E8%BF%9B%E9%98%B6%E7%A4%BA%E4%BE%8B%EF%BC%9A%E5%8A%A8%E6%80%81%E6%9E%84%E5%BB%BA%E6%9D%A1%E4%BB%B6%E8%A1%A8%E8%BE%BE%E5%BC%8F"><span class="toc-text">三、进阶示例：动态构建条件表达式</span></a><ol class="toc-child"><li class="toc-item toc-level-4"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E4%BB%A3%E7%A0%81%E8%A7%A3%E9%87%8A%EF%BC%9A"><span class="toc-text">关键代码解释：</span></a></li></ol></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%9B%9B%E3%80%81%E8%A1%A8%E8%BE%BE%E5%BC%8F%E6%A0%91%E7%9A%84%E5%85%B8%E5%9E%8B%E5%BA%94%E7%94%A8%E5%9C%BA%E6%99%AF"><span class="toc-text">四、表达式树的典型应用场景</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BA%94%E3%80%81%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="toc-text">五、注意事项</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-text">总结</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#9-5-IEnumerable%E5%92%8CIQueryable"><span class="toc-text">9.5 IEnumerable和IQueryable</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/c#%E5%9F%BA%E7%A1%80%E5%AF%BC%E8%AF%BB/" title="C#基础导读">C#基础导读</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC12%E7%AB%A0-%E5%8F%8D%E5%B0%84%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E5%92%8C%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8/" title="第12章-反射、元数据和源代码生成器">第12章-反射、元数据和源代码生成器</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC10%E7%AB%A0-%E9%94%99%E8%AF%AF%E5%92%8C%E5%BC%82%E5%B8%B8/" title="第10章-错误和异常">第10章-错误和异常</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC14%E7%AB%A0-%E5%BA%93%E3%80%81%E7%A8%8B%E5%BA%8F%E9%9B%86%E3%80%81%E5%8C%85%E5%92%8Cnuget/" title="第14章-库、程序集、包和NuGet">第14章-库、程序集、包和NuGet</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC11%E7%AB%A0-%E4%BB%BB%E5%8A%A1%E5%92%8C%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B/" title="第11章-任务和异步编程">第11章-任务和异步编程</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/background.jpg);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 断了线的风筝</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.1.260810</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.1.260810"></script><script src="/js/main.js?v=5.7.1.260810"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"data-lang":"zh-CN","data-input-position":"top","data-loading":"lazy"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'Kite-sky/Kite-sky.github.io',
+      'data-repo-id': 'R_kgDOUCyM8A',
+      'data-category-id': 'DIC_kwDOUCyM8M4DMCMN',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !false) {
+    if (false) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script><script>L2Dwidget.init({model:{jsonPath:"https://cdn.jsdelivr.net/npm/live2d-widget-model-shizuku@1.0.5/assets/shizuku.model.json",scale:1},display:{position:"right",width:120,height:200,hOffset:20,vOffset:0},mobile:{show:false},react:{opacityDefault:0.8,opacityOnHover:1}});</script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.1.260810"></script></div></div></body></html>

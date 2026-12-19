@@ -1,0 +1,704 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>第10章-错误和异常 | 断了线的风筝</title><meta name="author" content="断了线的风筝"><meta name="copyright" content="断了线的风筝"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="10.1 处理错误略 10.2 预定义异常类1234567891011121314151617181920212223242526Exception  &#x2F;&#x2F; 所有异常的基类├─ SystemException  &#x2F;&#x2F; .NET 运行时内置异常的基类，不建议业务继承│  ├─ ArgumentException  &#x2F;&#x2F; 参数无效（通用参数错误），参数格式&#x2F;内容不符合业务规则│  │  ├─ Argu">
+<meta property="og:type" content="article">
+<meta property="og:title" content="第10章-错误和异常">
+<meta property="og:url" content="https://kite-sky.github.io/2026/12/19/%E7%AC%AC10%E7%AB%A0-%E9%94%99%E8%AF%AF%E5%92%8C%E5%BC%82%E5%B8%B8/index.html">
+<meta property="og:site_name" content="断了线的风筝">
+<meta property="og:description" content="10.1 处理错误略 10.2 预定义异常类1234567891011121314151617181920212223242526Exception  &#x2F;&#x2F; 所有异常的基类├─ SystemException  &#x2F;&#x2F; .NET 运行时内置异常的基类，不建议业务继承│  ├─ ArgumentException  &#x2F;&#x2F; 参数无效（通用参数错误），参数格式&#x2F;内容不符合业务规则│  │  ├─ Argu">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://kite-sky.github.io/img/avatar.png">
+<meta property="article:published_time" content="2026-12-18T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-19T06:33:21.380Z">
+<meta property="article:author" content="断了线的风筝">
+<meta property="article:tag" content="博客,NET,WPF,上位机,通信">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kite-sky.github.io/img/avatar.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "第10章-错误和异常",
+  "url": "https://kite-sky.github.io/2026/12/19/%E7%AC%AC10%E7%AB%A0-%E9%94%99%E8%AF%AF%E5%92%8C%E5%BC%82%E5%B8%B8/",
+  "image": "https://kite-sky.github.io/img/avatar.png",
+  "datePublished": "2026-12-18T16:00:00.000Z",
+  "dateModified": "2026-12-19T06:33:21.380Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "断了线的风筝",
+      "url": "https://kite-sky.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://kite-sky.github.io/2026/12/19/%E7%AC%AC10%E7%AB%A0-%E9%94%99%E8%AF%AF%E5%92%8C%E5%BC%82%E5%B8%B8/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.1.260810"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '第10章-错误和异常',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css?v=3"><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="断了线的风筝" type="application/atom+xml">
+</head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">10</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/background.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">断了线的风筝</span></a><a class="nav-page-title" href="/"><span class="site-name">第10章-错误和异常</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">第10章-错误和异常</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-19T06:33:21.380Z" title="更新于 2026-12-19 14:33:21">2026-12-19</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/C-%E5%9F%BA%E7%A1%80/">C#基础</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">3076</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>13 分钟</span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="10-1-处理错误"><a href="#10-1-处理错误" class="headerlink" title="10.1 处理错误"></a>10.1 处理错误</h1><p>略</p>
+<h1 id="10-2-预定义异常类"><a href="#10-2-预定义异常类" class="headerlink" title="10.2 预定义异常类"></a>10.2 预定义异常类</h1><figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line">Exception  <span class="comment">// 所有异常的基类</span></span><br><span class="line">├─ SystemException  <span class="comment">// .NET 运行时内置异常的基类，不建议业务继承</span></span><br><span class="line">│  ├─ ArgumentException  <span class="comment">// 参数无效（通用参数错误），参数格式/内容不符合业务规则</span></span><br><span class="line">│  │  ├─ ArgumentNullException  <span class="comment">// 参数为 null，而该参数不允许 null</span></span><br><span class="line">│  │  └─ ArgumentOutOfRangeException  <span class="comment">// 参数值超出合法范围（索引、边界、数值区间）</span></span><br><span class="line">│  ├─ ArithmeticException  <span class="comment">// 算术、数值转换相关异常基类</span></span><br><span class="line">│  │  ├─ DivideByZeroException  <span class="comment">// 整数除以 0 抛出</span></span><br><span class="line">│  │  └─ OverflowException  <span class="comment">// checked 上下文发生数值溢出</span></span><br><span class="line">│  ├─ FormatException  <span class="comment">// 字符串格式不正确，无法解析（int.Parse、DateTime.Parse 失败）</span></span><br><span class="line">│  ├─ InvalidCastException  <span class="comment">// 运行时类型转换失败，类型不兼容</span></span><br><span class="line">│  ├─ InvalidOperationException  <span class="comment">// 参数合法，但对象当前状态不支持该操作</span></span><br><span class="line">│  ├─ NotSupportedException  <span class="comment">// 接口/方法存在，但当前实现不支持该功能</span></span><br><span class="line">│  ├─ NotImplementedException  <span class="comment">// 方法占位，功能尚未实现</span></span><br><span class="line">│  ├─ IndexOutOfRangeException  <span class="comment">// 数组下标越界，运行时自动抛，不要手动抛</span></span><br><span class="line">│  ├─ NullReferenceException  <span class="comment">// 在 null 引用上访问成员，运行时自动抛</span></span><br><span class="line">│  ├─ ArrayTypeMismatchException  <span class="comment">// 数组元素类型不匹配，无法存入该元素</span></span><br><span class="line">│  ├─ StackOverflowException  <span class="comment">// 线程栈耗尽，常为无限递归，大多无法捕获恢复</span></span><br><span class="line">│  ├─ OutOfMemoryException  <span class="comment">// CLR 分配内存失败，内存不足</span></span><br><span class="line">│  ├─ AccessViolationException  <span class="comment">// 非法访问非托管内存、unsafe 指针出错</span></span><br><span class="line">│  ├─ TypeInitializationException  <span class="comment">// 静态构造函数 / 静态字段初始化时异常，被包装</span></span><br><span class="line">│  ├─ IOException  <span class="comment">// IO 操作异常基类：文件、流、磁盘通用错误</span></span><br><span class="line">│  │  ├─ FileNotFoundException  <span class="comment">// 指定文件不存在</span></span><br><span class="line">│  │  └─ DirectoryNotFoundException  <span class="comment">// 指定目录不存在</span></span><br><span class="line">│  └─ BadImageFormatException  <span class="comment">// 程序集、DLL 格式损坏、版本不兼容无法加载</span></span><br><span class="line">├─ ApplicationException  <span class="comment">// 历史遗留，以前用来做业务异常，官方已不推荐</span></span><br><span class="line">└─ TimeoutException  <span class="comment">// 操作超时，直接继承 Exception，不属于 SystemException</span></span><br></pre></td></tr></table></figure>
+
+<p><strong><code>System.Exception</code> 常用属性、方法：</strong><br><strong>属性</strong></p>
+<table>
+<thead>
+<tr>
+<th>成员</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>Message</code></td>
+<td>异常描述文本，对外提示信息</td>
+</tr>
+<tr>
+<td><code>Source</code></td>
+<td>出错的程序集 &#x2F; 对象名称</td>
+</tr>
+<tr>
+<td><code>StackTrace</code></td>
+<td>调用栈信息，定位出错位置</td>
+</tr>
+<tr>
+<td><code>TargetSite</code></td>
+<td>抛出异常的方法（<code>MethodBase</code>）</td>
+</tr>
+<tr>
+<td><code>InnerException</code></td>
+<td>内部异常，用于链式包装异常</td>
+</tr>
+<tr>
+<td><code>Data</code></td>
+<td>键值对字典，可以附加自定义业务数据</td>
+</tr>
+<tr>
+<td><code>HelpLink</code></td>
+<td>帮助文档链接</td>
+</tr>
+<tr>
+<td><code>HResult</code></td>
+<td>整形错误码，COM &#x2F; Win32 交互常用</td>
+</tr>
+<tr>
+<td><strong>方法</strong></td>
+<td></td>
+</tr>
+</tbody></table>
+<table>
+<thead>
+<tr>
+<th>成员</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ToString()</code></td>
+<td>默认输出：类型 + Message + StackTrace（包含 InnerException）</td>
+</tr>
+<tr>
+<td><code>GetBaseException()</code></td>
+<td>沿着 <code>InnerException</code> 链一直找到最根源的原始异常</td>
+</tr>
+<tr>
+<td><code>GetObjectData(SerializationInfo, StreamingContext)</code></td>
+<td>序列化异常（旧版 .NET 序列化用）</td>
+</tr>
+</tbody></table>
+<h1 id="10-3-捕获异常"><a href="#10-3-捕获异常" class="headerlink" title="10.3 捕获异常"></a>10.3 捕获异常</h1><p>略</p>
+<h1 id="10-4-用户自定义异常"><a href="#10-4-用户自定义异常" class="headerlink" title="10.4 用户自定义异常"></a>10.4 用户自定义异常</h1><h2 id="核心规范"><a href="#核心规范" class="headerlink" title="核心规范"></a>核心规范</h2><ol>
+<li><strong>基类：直接继承 <code>Exception</code></strong>，不要继承 <code>ApplicationException</code>（官方标记不推荐）；一般也不继承 <code>SystemException</code>。</li>
+<li>命名规范：以 <code>Exception</code> 结尾，例如 <code>DeviceCommunicationException</code>。</li>
+<li>至少提供 4 个构造重载（框架惯例）：<ul>
+<li>无参构造</li>
+<li>只传消息 <code>string message</code></li>
+<li>消息 + 内部异常 <code>string message, Exception innerException</code></li>
+<li>序列化构造（跨 AppDomain &#x2F; 远程序列化场景，<code>protected</code>）</li>
+</ul>
+</li>
+<li>如果需要携带额外业务字段，增加属性。</li>
+<li>自定义异常<strong>不是用来替代参数异常</strong>：参数校验依旧优先用 <code>ArgumentNullException</code>、<code>ArgumentOutOfRangeException</code> 等框架内置异常。</li>
+</ol>
+<h2 id="标准模板"><a href="#标准模板" class="headerlink" title="标准模板"></a>标准模板</h2><figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line">[<span class="meta">Serializable</span>]</span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">DeviceCommunicationException</span> : <span class="title">Exception</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// 常规 4 个构造</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">DeviceCommunicationException</span>()</span> &#123; &#125;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">DeviceCommunicationException</span>(<span class="params"><span class="built_in">string</span> message</span>) : <span class="title">base</span>(<span class="params">message</span>)</span> &#123; &#125;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">DeviceCommunicationException</span>(<span class="params"><span class="built_in">string</span> message, Exception innerException</span>)</span></span><br><span class="line"><span class="function">        : <span class="title">base</span>(<span class="params">message, innerException</span>)</span> &#123; &#125;</span><br><span class="line">    <span class="function"><span class="keyword">protected</span> <span class="title">DeviceCommunicationException</span>(<span class="params">System.Runtime.Serialization.SerializationInfo info,</span></span></span><br><span class="line"><span class="params"><span class="function">        System.Runtime.Serialization.StreamingContext context</span>)</span></span><br><span class="line"><span class="function">        : <span class="title">base</span>(<span class="params">info, context</span>)</span> &#123; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 自定义业务属性</span></span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> DeviceId &#123; <span class="keyword">get</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">DeviceCommunicationException</span>(<span class="params"><span class="built_in">string</span> message, <span class="built_in">int</span> deviceId, Exception innerException = <span class="literal">null</span></span>)</span></span><br><span class="line"><span class="function">        : <span class="title">base</span>(<span class="params">message, innerException</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        DeviceId = deviceId;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="什么时候适合自定义异常"><a href="#什么时候适合自定义异常" class="headerlink" title="什么时候适合自定义异常"></a>什么时候适合自定义异常</h2><ul>
+<li>业务上有独立的错误分类，上层需要单独 <code>catch</code> 处理</li>
+<li>需要附加专属业务数据（设备编号、错误码、报文等）</li>
+<li>区分框架错误和业务领域错误</li>
+</ul>
+<h2 id="不适合自定义异常"><a href="#不适合自定义异常" class="headerlink" title="不适合自定义异常"></a>不适合自定义异常</h2><ul>
+<li>只是简单提示一句错误，不需要单独捕获</li>
+<li>参数校验、类型转换、IO 通用错误，优先内置异常</li>
+</ul>
+<h2 id="使用示例"><a href="#使用示例" class="headerlink" title="使用示例"></a>使用示例</h2><figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">throw</span> <span class="keyword">new</span> DeviceCommunicationException(<span class="string">&quot;设备超时&quot;</span>, <span class="number">1001</span>);</span><br></pre></td></tr></table></figure>
+
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">try</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// 通信逻辑</span></span><br><span class="line">&#125;</span><br><span class="line"><span class="keyword">catch</span> (DeviceCommunicationException ex)</span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// 单独处理设备异常：重连、告警</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="补充要点"><a href="#补充要点" class="headerlink" title="补充要点"></a>补充要点</h2><ul>
+<li><code>[Serializable]</code>：需要序列化异常时加上；.NET Core&#x2F;.NET 5+ 不是强制，但保留更兼容。</li>
+<li>不要滥用自定义异常，异常是<strong>异常流程</strong>，不是返回码替代品。</li>
+<li>捕获时：先抓具体自定义异常，再抓通用 <code>Exception</code>。</li>
+</ul>
+<h1 id="10-5-调用者信息"><a href="#10-5-调用者信息" class="headerlink" title="10.5 调用者信息"></a>10.5 调用者信息</h1><p>⚠️C# 获取调用信息，分三类：<strong>编译器调用方信息特性（首选）、堆栈 StackTrace、反射</strong>。</p>
+<h2 id="一、调用方信息特性（System-Runtime-CompilerServices）"><a href="#一、调用方信息特性（System-Runtime-CompilerServices）" class="headerlink" title="一、调用方信息特性（System.Runtime.CompilerServices）"></a>一、调用方信息特性（<code>System.Runtime.CompilerServices</code>）</h2><p>编译期就把信息注入，运行时开销很小，适合日志、断言、<code>INotifyPropertyChanged</code>。必须标记在可选参数上。<a target="_blank" rel="noopener" href="https://learn.microsoft.com/zh-cn/dotnet/csharp/language-reference/attributes/caller-information?f_link_type=f_linkinlinenote&flow_extra=eyJkb2NfcG9zaXRpb24iOjAsImRvY19pZCI6ImRjMjBiY2U0ZGVhNWVkZjctNGFiZDU2MzBlYTdjZGIyNSIsImlubGluZV9kaXNwbGF5X3Bvc2l0aW9uIjowfQ==">Microsoft …</a></p>
+<p>表格</p>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>[CallerMemberName]</code></td>
+<td>调用成员名称：方法、属性、事件</td>
+</tr>
+<tr>
+<td><code>[CallerFilePath]</code></td>
+<td>编译时源文件完整路径</td>
+</tr>
+<tr>
+<td><code>[CallerLineNumber]</code></td>
+<td>调用所在源码行号</td>
+</tr>
+<tr>
+<td><code>[CallerArgumentExpression(&quot;param&quot;)]</code></td>
+<td>传入参数的表达式字符串（C# 10+）</td>
+</tr>
+</tbody></table>
+<p>示例：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> System;</span><br><span class="line"><span class="keyword">using</span> System.Runtime.CompilerServices;</span><br><span class="line"></span><br><span class="line"><span class="keyword">class</span> <span class="title">Program</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Log</span>(<span class="params"><span class="built_in">string</span> msg,</span></span></span><br><span class="line"><span class="params"><span class="function">        [CallerMemberName] <span class="built_in">string</span> member = <span class="string">&quot;&quot;</span>,</span></span></span><br><span class="line"><span class="params"><span class="function">        [CallerFilePath] <span class="built_in">string</span> <span class="keyword">file</span> = <span class="string">&quot;&quot;</span>,</span></span></span><br><span class="line"><span class="params"><span class="function">        [CallerLineNumber] <span class="built_in">int</span> line = <span class="number">0</span></span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">$&quot;<span class="subst">&#123;member&#125;</span> | <span class="subst">&#123;<span class="keyword">file</span>&#125;</span>:<span class="subst">&#123;line&#125;</span> | <span class="subst">&#123;msg&#125;</span>&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title">TestMethod</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        Log(<span class="string">&quot;测试消息&quot;</span>); <span class="comment">// 这一行就是调用点</span></span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        TestMethod();</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"><span class="comment">// 输出</span></span><br><span class="line">TestMethod | C:\Code\Demo\Program.cs:<span class="number">14</span> | 测试消息</span><br></pre></td></tr></table></figure>
+
+<h2 id="二、StackTrace-StackFrame（运行时堆栈）"><a href="#二、StackTrace-StackFrame（运行时堆栈）" class="headerlink" title="二、StackTrace &#x2F; StackFrame（运行时堆栈）"></a>二、StackTrace &#x2F; StackFrame（运行时堆栈）</h2><p><code>System.Diagnostics.StackTrace</code>，运行时解析调用栈，可以拿到多层调用链、方法、文件名、行号；<strong>开销更高，Release 优化后可能丢失文件 &#x2F; 行号信息</strong>。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> st = <span class="keyword">new</span> StackTrace(<span class="literal">true</span>);</span><br><span class="line"><span class="keyword">var</span> frame = st.GetFrame(<span class="number">1</span>); <span class="comment">// 1 代表上一层调用者</span></span><br><span class="line"><span class="keyword">var</span> method = frame.GetMethod();</span><br><span class="line"><span class="keyword">var</span> fileName = frame.GetFileName();</span><br><span class="line"><span class="keyword">var</span> line = frame.GetFileLineNumber();</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><code>true</code>：尝试读取符号信息（PDB）</li>
+<li>适合异常日志、崩溃诊断；不适合高频日志。</li>
+</ul>
+<h2 id="三、反射方式（旧）"><a href="#三、反射方式（旧）" class="headerlink" title="三、反射方式（旧）"></a>三、反射方式（旧）</h2><p><code>MethodBase.GetCurrentMethod()</code>：获取当前正在执行的方法。注意：新版文档不推荐用来获取调用者，只能拿到自己。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> m = MethodBase.GetCurrentMethod();</span><br></pre></td></tr></table></figure>
+
+<h1 id="C-常见异常分类总结表"><a href="#C-常见异常分类总结表" class="headerlink" title="C# 常见异常分类总结表"></a>C# 常见异常分类总结表</h1><table>
+<thead>
+<tr>
+<th align="center">异常分类</th>
+<th align="center">异常类型</th>
+<th align="center">核心定义</th>
+<th align="center">典型触发场景</th>
+<th align="center">核心解决方案</th>
+<th align="center"></th>
+<th align="center"></th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><strong>参数 &#x2F; 输入异常</strong></td>
+<td align="center"><code>ArgumentNullException</code></td>
+<td align="center">方法参数传入 <code>null</code>，但参数不允许为 <code>null</code></td>
+<td align="center">调用 <code>string.IsNullOrEmpty(null)</code> 以外的字符串方法、传递 <code>null</code> 给非可空参数</td>
+<td align="center">1. 校验参数非空（<code>ArgumentNullException.ThrowIfNull(param)</code>）；2. 声明可空参数（<code>string?</code>）</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>ArgumentOutOfRangeException</code></td>
+<td align="center">参数值超出允许的范围</td>
+<td align="center">数组索引负数 &#x2F; 越界、集合插入位置超出长度、数值超出业务范围</td>
+<td align="center">1. 校验参数范围（&#96;if (index &lt; 0</td>
+<td align="center"></td>
+<td align="center">index &gt;&#x3D; length)<code>）；&lt;br&gt;2. 用 </code>Range<code> 语法（</code>arr[1..^2]&#96;）</td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>ArgumentException</code></td>
+<td align="center">参数无效（非空 &#x2F; 范围问题，通用型）</td>
+<td align="center">传递格式错误的参数（如空字符串给需非空的业务参数）</td>
+<td align="center">1. 自定义参数校验逻辑；2. 抛出时指定参数名和错误信息</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"><strong>集合 &#x2F; 数组异常</strong></td>
+<td align="center"><code>IndexOutOfRangeException</code></td>
+<td align="center">数组索引超出有效范围（仅数组，非 <code>List&lt;T&gt;</code>）</td>
+<td align="center"><code>int[] arr = new int[3]; arr[3] = 10;</code></td>
+<td align="center">1. 校验索引 <code>0 ≤ index &lt; arr.Length</code>；2. 用 <code>List&lt;T&gt;</code> 替代数组（更安全）</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>KeyNotFoundException</code></td>
+<td align="center">访问 <code>Dictionary</code> 中不存在的键</td>
+<td align="center"><code>dict[&quot;none_key&quot;]</code>（直接索引）</td>
+<td align="center">1. 用 <code>dict.TryGetValue(key, out var value)</code>；2. 先判断 <code>dict.ContainsKey(key)</code></td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>InvalidOperationException</code></td>
+<td align="center">集合处于无效状态时执行操作（通用型）</td>
+<td align="center">遍历集合时修改集合、空 <code>IEnumerator</code> 访问 <code>Current</code></td>
+<td align="center">1. 遍历前复制集合（<code>foreach (var item in list.ToList())</code>）；2. 校验集合状态（如是否为空）</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"><strong>类型 &#x2F; 转换异常</strong></td>
+<td align="center"><code>InvalidCastException</code></td>
+<td align="center">类型转换失败（显式转换 &#x2F; 拆箱错误）</td>
+<td align="center"><code>(string)123</code>、将 <code>int</code> 拆箱为 <code>string</code></td>
+<td align="center">1. 用安全转换（<code>as</code> 关键字，失败返回 <code>null</code>）；2. 先判断类型（<code>is</code> 关键字）</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>FormatException</code></td>
+<td align="center">字符串格式与目标类型不匹配</td>
+<td align="center"><code>int.Parse(&quot;abc&quot;)</code>、<code>DateTime.Parse(&quot;2026-13-01&quot;)</code></td>
+<td align="center">1. 用 <code>TryParse</code> 方法（<code>int.TryParse(str, out var num)</code>）；2. 指定格式解析（<code>DateTime.ParseExact</code>）</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>NullReferenceException</code></td>
+<td align="center">访问 <code>null</code> 对象的成员（最常见）</td>
+<td align="center"><code>string s = null; s.Length;</code>、未初始化的对象调用方法</td>
+<td align="center">1. 空合并运算符（<code>s?.Length ?? 0</code>）；2. 非空断言（<code>s!.Length</code>，确认非空时用）</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"><strong>IO &#x2F; 资源异常</strong></td>
+<td align="center"><code>FileNotFoundException</code></td>
+<td align="center">访问不存在的文件</td>
+<td align="center"><code>File.ReadAllText(&quot;none_file.txt&quot;)</code></td>
+<td align="center">1. 先判断 <code>File.Exists(path)</code>；2. 捕获异常并提示文件不存在</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>IOException</code></td>
+<td align="center">IO 操作失败（通用型，含文件 &#x2F; 流 &#x2F; 网络）</td>
+<td align="center">文件被占用、流已关闭、磁盘满</td>
+<td align="center">1. 释放文件句柄（<code>using (var fs = new FileStream(...))</code>）；2. 重试机制（文件占用时延迟重试）</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>UnauthorizedAccessException</code></td>
+<td align="center">无文件 &#x2F; 目录访问权限</td>
+<td align="center">写入只读文件、访问系统保护目录</td>
+<td align="center">1. 检查文件权限；2. 以管理员身份运行程序</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"><strong>反射 &#x2F; 调用异常</strong></td>
+<td align="center"><code>MissingMethodException</code></td>
+<td align="center">反射调用不存在的方法</td>
+<td align="center"><code>type.GetMethod(&quot;none_method&quot;).Invoke(obj, null)</code></td>
+<td align="center">1. 先判断方法是否存在（<code>GetMethod</code> 返回非 <code>null</code>）；2. 校验方法名拼写</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>MissingFieldException</code></td>
+<td align="center">反射访问不存在的字段</td>
+<td align="center">反射获取不存在的字段、字段名拼写错误</td>
+<td align="center">1. 先判断字段是否存在；2. 用属性替代字段（更稳定）</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"><strong>线程 &#x2F; 异步异常</strong></td>
+<td align="center"><code>TaskCanceledException</code></td>
+<td align="center">异步任务被取消</td>
+<td align="center"><code>cancellationToken.Cancel(); await task;</code></td>
+<td align="center">1. 捕获异常并处理取消逻辑；2. 校验 <code>token.IsCancellationRequested</code></td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>AggregateException</code></td>
+<td align="center">异步任务抛出多个异常（包装型）</td>
+<td align="center"><code>Task.WhenAll(task1, task2).Wait()</code>（多个任务报错）</td>
+<td align="center">1. 用 <code>await</code> 替代 <code>Wait()</code>（自动展开异常）；2. 遍历 <code>ex.InnerExceptions</code> 处理</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"><strong>通用 &#x2F; 运行时异常</strong></td>
+<td align="center"><code>NullReferenceException</code></td>
+<td align="center">（重复强调，最高频）访问 null 对象成员</td>
+<td align="center">同上</td>
+<td align="center">同上</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>OutOfMemoryException</code></td>
+<td align="center">内存不足（严重）</td>
+<td align="center">频繁创建大对象、无限制扩容集合</td>
+<td align="center">1. 使用内存池（<code>ArrayPool&lt;T&gt;</code>&#x2F;<code>MemoryPool&lt;T&gt;</code>）；2. 及时释放大对象引用</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>StackOverflowException</code></td>
+<td align="center">栈溢出（递归过深）</td>
+<td align="center">无限递归调用、深层嵌套方法调用</td>
+<td align="center">1. 限制递归深度；2. 用循环替代递归</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+<tr>
+<td align="center"></td>
+<td align="center"><code>Exception</code></td>
+<td align="center">所有异常的基类（通用捕获）</td>
+<td align="center">兜底捕获所有未处理异常</td>
+<td align="center">1. 仅作为最后兜底；2. 优先捕获具体异常，避免吞异常</td>
+<td align="center"></td>
+<td align="center"></td>
+</tr>
+</tbody></table>
+<h1 id="核心异常处理原则（实战避坑）"><a href="#核心异常处理原则（实战避坑）" class="headerlink" title="核心异常处理原则（实战避坑）"></a>核心异常处理原则（实战避坑）</h1><ol>
+<li><p><strong>优先捕获具体异常</strong>：</p>
+<p>避免直接捕获 <code>Exception</code>（会吞掉未知异常，难以排查），按 “具体异常 → 通用异常” 的顺序捕获：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">try</span> &#123; <span class="comment">/* 操作 */</span> &#125;</span><br><span class="line"><span class="keyword">catch</span> (MyCustomException ex) <span class="keyword">when</span> (ex.kErrorCode == <span class="number">405</span>) &#123;<span class="comment">/* 自定义异常 */</span>&#125;</span><br><span class="line"><span class="keyword">catch</span> (MyCustomException ex) &#123;<span class="comment">/* 自定义异常 */</span>&#125;</span><br><span class="line"><span class="keyword">catch</span> (ArgumentOutOfRangeException ex)  &#123; <span class="comment">/* 处理索引越界 */</span> &#125;</span><br><span class="line"><span class="keyword">catch</span> (InvalidOperationException ex) &#123; <span class="comment">/* 处理集合状态异常 */</span> &#125;</span><br><span class="line"><span class="keyword">catch</span> (Exception ex) &#123; <span class="comment">/* 兜底处理 */</span> &#125;</span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>安全操作替代危险操作</strong>：</p>
+</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>危险操作</th>
+<th>风险说明</th>
+<th>推荐写法</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>int.Parse(str)</code></td>
+<td>格式不对直接抛 <code>FormatException</code>；<code>null</code> 抛 <code>ArgumentNullException</code></td>
+<td><code>int.TryParse(str, out var val)</code></td>
+</tr>
+<tr>
+<td><code>dict[key]</code></td>
+<td>key 不存在抛出 <code>KeyNotFoundException</code></td>
+<td><code>dict.TryGetValue(key, out var v)</code> &#x2F; <code>ContainsKey</code> 判断</td>
+</tr>
+<tr>
+<td><code>(T)obj</code> 强制转换</td>
+<td>运行时类型不匹配抛 <code>InvalidCastException</code></td>
+<td><code>obj is T t</code> 模式匹配，安全转换</td>
+</tr>
+<tr>
+<td>遍历集合时修改集合（<code>foreach</code>）</td>
+<td>多数集合会抛出 <code>InvalidOperationException</code>（集合版本变更）</td>
+<td>先存待增删列表，遍历结束后再改；或者用 <code>for</code> 反向遍历</td>
+</tr>
+</tbody></table>
+<ol start="3">
+<li><p><strong>避免 “空捕获”</strong>：</p>
+<p>不要写 <code>catch { }</code>（吞掉所有异常，无日志 &#x2F; 无提示），至少记录异常信息：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">catch</span> (Exception ex)</span><br><span class="line">&#123;</span><br><span class="line">    Console.WriteLine(<span class="string">$&quot;错误：<span class="subst">&#123;ex.Message&#125;</span>，堆栈：<span class="subst">&#123;ex.StackTrace&#125;</span>&quot;</span>);</span><br><span class="line">    <span class="comment">// 或写入日志</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+
+</li>
+<li><p><strong>using 释放资源</strong>：</p>
+<p>IO &#x2F; 流 &#x2F; 数据库连接等资源，必须用 <code>using</code> 自动释放，避免 <code>IOException</code>：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">using</span> (<span class="keyword">var</span> fs = <span class="keyword">new</span> FileStream(path, FileMode.Open))</span><br><span class="line"><span class="keyword">using</span> (<span class="keyword">var</span> reader = <span class="keyword">new</span> StreamReader(fs))</span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// 操作流</span></span><br><span class="line">&#125; <span class="comment">// 自动释放资源，避免文件被占用</span></span><br></pre></td></tr></table></figure></li>
+</ol>
+<h3 id="总结"><a href="#总结" class="headerlink" title="总结"></a>总结</h3><h3 id="关键点回顾"><a href="#关键点回顾" class="headerlink" title="关键点回顾"></a>关键点回顾</h3><ol>
+<li><strong>高频异常</strong>：<code>NullReferenceException</code>（空引用）、<code>IndexOutOfRangeException</code>（数组越界）、<code>KeyNotFoundException</code>（字典键不存在）、<code>FormatException</code>（格式错误）是开发中最常遇到的，优先做好参数 &#x2F; 状态校验；</li>
+<li><strong>处理原则</strong>：捕获具体异常、用安全方法（<code>TryParse</code>&#x2F;<code>TryGetValue</code>）、避免空捕获、及时释放资源；</li>
+<li><strong>避坑核心</strong>：所有外部输入 &#x2F; 参数必须校验，所有资源操作必须释放，所有类型转换必须安全；</li>
+<li><strong>异步异常</strong>：<code>AggregateException</code> 需展开内部异常，<code>TaskCanceledException</code> 需处理取消逻辑。</li>
+</ol>
+<p>简单记：异常处理 “先校验、再安全操作、最后具体捕获”，核心是避免 “空引用、参数错、资源漏” 三大类问题。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://kite-sky.github.io">断了线的风筝</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://kite-sky.github.io/2026/12/19/%E7%AC%AC10%E7%AB%A0-%E9%94%99%E8%AF%AF%E5%92%8C%E5%BC%82%E5%B8%B8/">https://kite-sky.github.io/2026/12/19/%E7%AC%AC10%E7%AB%A0-%E9%94%99%E8%AF%AF%E5%92%8C%E5%BC%82%E5%B8%B8/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://kite-sky.github.io" target="_blank">断了线的风筝</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="/img/avatar.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/19/%E7%AC%AC14%E7%AB%A0-%E5%BA%93%E3%80%81%E7%A8%8B%E5%BA%8F%E9%9B%86%E3%80%81%E5%8C%85%E5%92%8Cnuget/" title="第14章-库、程序集、包和NuGet"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">第14章-库、程序集、包和NuGet</div></div><div class="info-2"><div class="info-item-1">14.1 库14.2 程序集</div></div></div></a><a class="pagination-related" href="/2026/12/19/%E7%AC%AC12%E7%AB%A0-%E5%8F%8D%E5%B0%84%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E5%92%8C%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8/" title="第12章-反射、元数据和源代码生成器"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">第12章-反射、元数据和源代码生成器</div></div><div class="info-2"><div class="info-item-1">参考：掌握C#：深入理解特性（Attributes）与反射（Reflection）的妙用 - 程序员胡大圣 - 博客园 参考：C# 特性（Attribute） | 菜鸟教程 参考：C# 反射（Reflection） | 菜鸟教程 参考：C# 进阶 -反射（Reflection） - 予我心安A3 - 博客园 12.1 在运行期间检查代码和动态编程略 12.2 自定义特性⚠️特性本质：继承 System.Attribute 的类，给类型、方法、属性、参数等附加元数据；编译时保存，运行时通过反射读取，本身不会自动执行逻辑。 元数据元数据就是描述程序 &#x2F; 数据本身的信息。  .NET 中的元数据编译成 dll&#x2F;exe 时，会同时生成两部分：  IL 中间代码：将来要执行的指令 元数据表：记录类型、成员、引用、自定义特性等描述信息  反射（typeof &#x2F; GetCustomAttribute）本质就是读取这份元数据。 12.2.1 基础规则 命名惯例：以 Attribute 结尾，使用时可以省略后缀（MyAttrAttribute → [MyAttr]） ...</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">断了线的风筝</div><div class="author-info-description">做一只断了线的风筝，不问归处，只渡人间烟火与风月。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">10</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Kite-sky"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/Kite-sky" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="https://space.bilibili.com/432422567" target="_blank" title="Bilibili"><i class="fab fa-bilibili" style="color: #00aeec;"></i></a><a class="social-icon" href="/about/" target="_blank" title="微信公众号"><i class="fab fa-weixin" style="color: #07c160;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到断了线的风筝，这里记录技术与生活的点滴 ✨</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#10-1-%E5%A4%84%E7%90%86%E9%94%99%E8%AF%AF"><span class="toc-text">10.1 处理错误</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#10-2-%E9%A2%84%E5%AE%9A%E4%B9%89%E5%BC%82%E5%B8%B8%E7%B1%BB"><span class="toc-text">10.2 预定义异常类</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#10-3-%E6%8D%95%E8%8E%B7%E5%BC%82%E5%B8%B8"><span class="toc-text">10.3 捕获异常</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#10-4-%E7%94%A8%E6%88%B7%E8%87%AA%E5%AE%9A%E4%B9%89%E5%BC%82%E5%B8%B8"><span class="toc-text">10.4 用户自定义异常</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E8%A7%84%E8%8C%83"><span class="toc-text">核心规范</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%A0%87%E5%87%86%E6%A8%A1%E6%9D%BF"><span class="toc-text">标准模板</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%80%E4%B9%88%E6%97%B6%E5%80%99%E9%80%82%E5%90%88%E8%87%AA%E5%AE%9A%E4%B9%89%E5%BC%82%E5%B8%B8"><span class="toc-text">什么时候适合自定义异常</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8D%E9%80%82%E5%90%88%E8%87%AA%E5%AE%9A%E4%B9%89%E5%BC%82%E5%B8%B8"><span class="toc-text">不适合自定义异常</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BD%BF%E7%94%A8%E7%A4%BA%E4%BE%8B"><span class="toc-text">使用示例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A1%A5%E5%85%85%E8%A6%81%E7%82%B9"><span class="toc-text">补充要点</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#10-5-%E8%B0%83%E7%94%A8%E8%80%85%E4%BF%A1%E6%81%AF"><span class="toc-text">10.5 调用者信息</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%80%E3%80%81%E8%B0%83%E7%94%A8%E6%96%B9%E4%BF%A1%E6%81%AF%E7%89%B9%E6%80%A7%EF%BC%88System-Runtime-CompilerServices%EF%BC%89"><span class="toc-text">一、调用方信息特性（System.Runtime.CompilerServices）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BA%8C%E3%80%81StackTrace-StackFrame%EF%BC%88%E8%BF%90%E8%A1%8C%E6%97%B6%E5%A0%86%E6%A0%88%EF%BC%89"><span class="toc-text">二、StackTrace &#x2F; StackFrame（运行时堆栈）</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E3%80%81%E5%8F%8D%E5%B0%84%E6%96%B9%E5%BC%8F%EF%BC%88%E6%97%A7%EF%BC%89"><span class="toc-text">三、反射方式（旧）</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#C-%E5%B8%B8%E8%A7%81%E5%BC%82%E5%B8%B8%E5%88%86%E7%B1%BB%E6%80%BB%E7%BB%93%E8%A1%A8"><span class="toc-text">C# 常见异常分类总结表</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E6%A0%B8%E5%BF%83%E5%BC%82%E5%B8%B8%E5%A4%84%E7%90%86%E5%8E%9F%E5%88%99%EF%BC%88%E5%AE%9E%E6%88%98%E9%81%BF%E5%9D%91%EF%BC%89"><span class="toc-text">核心异常处理原则（实战避坑）</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%80%BB%E7%BB%93"><span class="toc-text">总结</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%85%B3%E9%94%AE%E7%82%B9%E5%9B%9E%E9%A1%BE"><span class="toc-text">关键点回顾</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/c#%E5%9F%BA%E7%A1%80%E5%AF%BC%E8%AF%BB/" title="C#基础导读">C#基础导读</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC12%E7%AB%A0-%E5%8F%8D%E5%B0%84%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E5%92%8C%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8/" title="第12章-反射、元数据和源代码生成器">第12章-反射、元数据和源代码生成器</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC10%E7%AB%A0-%E9%94%99%E8%AF%AF%E5%92%8C%E5%BC%82%E5%B8%B8/" title="第10章-错误和异常">第10章-错误和异常</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC14%E7%AB%A0-%E5%BA%93%E3%80%81%E7%A8%8B%E5%BA%8F%E9%9B%86%E3%80%81%E5%8C%85%E5%92%8Cnuget/" title="第14章-库、程序集、包和NuGet">第14章-库、程序集、包和NuGet</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC11%E7%AB%A0-%E4%BB%BB%E5%8A%A1%E5%92%8C%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B/" title="第11章-任务和异步编程">第11章-任务和异步编程</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/background.jpg);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 断了线的风筝</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.1.260810</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.1.260810"></script><script src="/js/main.js?v=5.7.1.260810"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"data-lang":"zh-CN","data-input-position":"top","data-loading":"lazy"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'Kite-sky/Kite-sky.github.io',
+      'data-repo-id': 'R_kgDOUCyM8A',
+      'data-category-id': 'DIC_kwDOUCyM8M4DMCMN',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !false) {
+    if (false) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script><script>L2Dwidget.init({model:{jsonPath:"https://cdn.jsdelivr.net/npm/live2d-widget-model-shizuku@1.0.5/assets/shizuku.model.json",scale:1},display:{position:"right",width:120,height:200,hOffset:20,vOffset:0},mobile:{show:false},react:{opacityDefault:0.8,opacityOnHover:1}});</script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.1.260810"></script></div></div></body></html>

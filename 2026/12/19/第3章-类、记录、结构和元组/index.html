@@ -1,0 +1,824 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>第3章-类、记录、结构和元组 | 断了线的风筝</title><meta name="author" content="断了线的风筝"><meta name="copyright" content="断了线的风筝"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="3.1 创建及其使用类型略 3.2 按值传递和按引用传递参考：深入解析C#参数传递：值传递与引用传递的本质区别与实战指南 - blfbuaa - 博客园 要透彻理解参数传递，必须先看清数据在内存中的“居住方式”。C#将数据类型分为两大类，它们在内存中的存储策略截然不同，这正是传递行为差异的根源。  值类型：包括基本类型（如 int, float, bool）、结构体（struct）和枚举（enum">
+<meta property="og:type" content="article">
+<meta property="og:title" content="第3章-类、记录、结构和元组">
+<meta property="og:url" content="https://kite-sky.github.io/2026/12/19/%E7%AC%AC3%E7%AB%A0-%E7%B1%BB%E3%80%81%E8%AE%B0%E5%BD%95%E3%80%81%E7%BB%93%E6%9E%84%E5%92%8C%E5%85%83%E7%BB%84/index.html">
+<meta property="og:site_name" content="断了线的风筝">
+<meta property="og:description" content="3.1 创建及其使用类型略 3.2 按值传递和按引用传递参考：深入解析C#参数传递：值传递与引用传递的本质区别与实战指南 - blfbuaa - 博客园 要透彻理解参数传递，必须先看清数据在内存中的“居住方式”。C#将数据类型分为两大类，它们在内存中的存储策略截然不同，这正是传递行为差异的根源。  值类型：包括基本类型（如 int, float, bool）、结构体（struct）和枚举（enum">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://kite-sky.github.io/img/avatar.png">
+<meta property="article:published_time" content="2026-12-18T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-19T06:33:23.191Z">
+<meta property="article:author" content="断了线的风筝">
+<meta property="article:tag" content="博客,NET,WPF,上位机,通信">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kite-sky.github.io/img/avatar.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "第3章-类、记录、结构和元组",
+  "url": "https://kite-sky.github.io/2026/12/19/%E7%AC%AC3%E7%AB%A0-%E7%B1%BB%E3%80%81%E8%AE%B0%E5%BD%95%E3%80%81%E7%BB%93%E6%9E%84%E5%92%8C%E5%85%83%E7%BB%84/",
+  "image": "https://kite-sky.github.io/img/avatar.png",
+  "datePublished": "2026-12-18T16:00:00.000Z",
+  "dateModified": "2026-12-19T06:33:23.191Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "断了线的风筝",
+      "url": "https://kite-sky.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://kite-sky.github.io/2026/12/19/%E7%AC%AC3%E7%AB%A0-%E7%B1%BB%E3%80%81%E8%AE%B0%E5%BD%95%E3%80%81%E7%BB%93%E6%9E%84%E5%92%8C%E5%85%83%E7%BB%84/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.1.260810"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '第3章-类、记录、结构和元组',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css?v=3"><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="断了线的风筝" type="application/atom+xml">
+</head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">10</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/background.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">断了线的风筝</span></a><a class="nav-page-title" href="/"><span class="site-name">第3章-类、记录、结构和元组</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">第3章-类、记录、结构和元组</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-19T06:33:23.191Z" title="更新于 2026-12-19 14:33:23">2026-12-19</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/C-%E5%9F%BA%E7%A1%80/">C#基础</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">5756</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>23 分钟</span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="3-1-创建及其使用类型"><a href="#3-1-创建及其使用类型" class="headerlink" title="3.1 创建及其使用类型"></a>3.1 创建及其使用类型</h1><p>略</p>
+<h1 id="3-2-按值传递和按引用传递"><a href="#3-2-按值传递和按引用传递" class="headerlink" title="3.2 按值传递和按引用传递"></a>3.2 按值传递和按引用传递</h1><p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/blfbuaa/p/19629120">深入解析C#参数传递：值传递与引用传递的本质区别与实战指南 - blfbuaa - 博客园</a></p>
+<p>要透彻理解参数传递，必须先看清数据在内存中的“居住方式”。C#将数据类型分为两大类，它们在内存中的存储策略截然不同，这正是传递行为差异的根源。</p>
+<ul>
+<li><strong>值类型</strong>：包括基本类型（如 <code>int</code>, <code>float</code>, <code>bool</code>）、结构体（<code>struct</code>）和枚举（<code>enum</code>）。它们的数据<strong>直接存储在栈内存</strong>中。栈内存由系统自动管理，分配和释放速度快，生命周期通常与方法调用同步。</li>
+<li><strong>引用类型</strong>：包括类（<code>class</code>）、接口（<code>interface</code>）、数组（<code>array</code>）以及特殊的字符串（<code>string</code>）。它们的数据存储在<strong>堆内存</strong>中，而栈内存里仅保存一个指向堆中数据的<strong>引用地址</strong>（类似于指针）。堆内存由垃圾回收器（GC）管理，生命周期更灵活。</li>
+</ul>
+<p><strong>核心记忆点</strong>：值类型“人（数据）在栈上”，引用类型“地址在栈上，人在堆上”。参数传递，本质上传递的是<strong>栈上的内容</strong>。</p>
+<h1 id="3-3-类"><a href="#3-3-类" class="headerlink" title="3.3 类"></a>3.3 类</h1><p>成员种类表：</p>
+<table>
+<thead>
+<tr>
+<th>成员类型</th>
+<th>核心定义</th>
+<th>核心用途</th>
+<th>关键注意事项</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>字段 (Field)</strong></td>
+<td>类的基础数据容器，直接存储值或引用</td>
+<td>存储类的状态数据（作为属性的底层存储）</td>
+<td>1. 建议私有化，通过属性暴露；2. <code>const</code> 是编译期常量，<code>readonly</code> 是运行时常量；3. 静态字段属于类，实例字段属于对象</td>
+</tr>
+<tr>
+<td><strong>属性 (Property)</strong></td>
+<td>封装字段的访问逻辑（包含 get&#x2F;set 方法），是字段的安全包装</td>
+<td>控制字段读写权限、添加赋值校验（如范围 &#x2F; 格式检查）</td>
+<td>1. 优先替代公共字段；2. 自动属性简化无复杂逻辑的场景；3. 只读属性仅构造函数可赋值</td>
+</tr>
+<tr>
+<td><strong>方法 (Method)</strong></td>
+<td>封装类的行为逻辑，可带参数、返回值</td>
+<td>实现类的核心功能（计算、数据处理、交互等）</td>
+<td>1. 静态方法不能访问实例成员；2. 异步方法返回 Task&#x2F;Task<T>；3. 虚方法可被子类重写</td>
+</tr>
+<tr>
+<td><strong>构造函数 (Constructor)</strong></td>
+<td>与类名同名、无返回值，初始化类的实例</td>
+<td>创建对象时初始化字段 &#x2F; 属性，执行初始化逻辑</td>
+<td>1. 无参构造函数未定义时编译器自动生成；2. 静态构造函数无访问修饰符，类首次使用时执行</td>
+</tr>
+<tr>
+<td><strong>析构函数 (Destructor)</strong></td>
+<td>前缀～+ 类名，无参数 &#x2F; 返回值，释放对象资源</td>
+<td>清理非托管资源（文件句柄、数据库连接等）</td>
+<td>1. 由 GC 自动调用，无法手动触发；2. 优先用 IDisposable 接口替代</td>
+</tr>
+<tr>
+<td><strong>索引器 (Indexer)</strong></td>
+<td>特殊属性，让对象通过下标访问内部数据</td>
+<td>封装集合类的下标访问逻辑（自定义列表 &#x2F; 字典等）</td>
+<td>1. 关键字 this + 下标参数；2. 支持多参数下标（如行 &#x2F; 列）</td>
+</tr>
+<tr>
+<td><strong>事件 (Event)</strong></td>
+<td>封装委托的特殊成员，实现发布 - 订阅模式</td>
+<td>响应对象状态变化（按钮点击、数据变更等）</td>
+<td>1. 仅类内部可触发，外部仅能订阅 &#x2F; 取消订阅；2. 优先用 EventHandler<T>通用委托</td>
+</tr>
+<tr>
+<td><strong>委托 (Delegate)</strong></td>
+<td>类型安全的函数指针，封装方法签名</td>
+<td>解耦方法调用（回调、事件、异步处理）</td>
+<td>1. 需匹配方法的返回值和参数；2. 可使用 Func&#x2F;Action 简化定义</td>
+</tr>
+<tr>
+<td><strong>嵌套类型 (Nested Type)</strong></td>
+<td>在类内部定义的类 &#x2F; 结构体 &#x2F; 枚举 &#x2F; 接口</td>
+<td>封装仅当前类使用的辅助类型，避免命名冲突</td>
+<td>1. 可访问外部类私有成员；2. 外部访问需通过外层类名限定</td>
+</tr>
+<tr>
+<td><strong>运算符重载 (Operator Overload)</strong></td>
+<td>重定义内置运算符（+&#x2F;-&#x2F;&#x3D;&#x3D; 等）的行为</td>
+<td>让自定义类型支持运算符操作（自定义数值 &#x2F; 坐标类型等）</td>
+<td>1. 必须加 static 和 operator 关键字；2. 部分运算符需成对重载（如 &#x3D;&#x3D; 和！&#x3D;）</td>
+</tr>
+<tr>
+<td><strong>类型(Class)</strong></td>
+<td></td>
+<td>类中可以包含内部类。</td>
+<td></td>
+</tr>
+</tbody></table>
+<h2 id="3-3-1-字段"><a href="#3-3-1-字段" class="headerlink" title="3.3.1 字段"></a>3.3.1 字段</h2><p>略</p>
+<h2 id="3-3-2-只读字段"><a href="#3-3-2-只读字段" class="headerlink" title="3.3.2 只读字段"></a>3.3.2 只读字段</h2><p>参考：2.1.5 常量</p>
+<h2 id="3-3-3-属性"><a href="#3-3-3-属性" class="headerlink" title="3.3.3 属性"></a>3.3.3 属性</h2><p>参考：<a target="_blank" rel="noopener" href="https://www.runoob.com/csharp/csharp-property.html">C# 属性（Property） | 菜鸟教程</a></p>
+<p><em>C# 中的属性（Property）是类和结构体中用于封装数据的成员。它们提供了一种方式来定义类成员的访问和设置规则，通常用于隐藏字段（Fields）的内部实现细节，同时提供控制数据访问的机制</em></p>
+<p>例：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Person</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="built_in">string</span> name;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Name</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">get</span> &#123; <span class="keyword">return</span> name; &#125;</span><br><span class="line">        <span class="keyword">set</span> &#123; name = <span class="keyword">value</span>; &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>自动实现的属性</strong></li>
+</ul>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="built_in">string</span> Name &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>自动实现的属性可以使用属性初始化器来初始化。编译器将把这种初始化语句移动到创建的构造函数中，在构造函数体之前初始化</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="built_in">string</span> Age &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125; = <span class="number">1</span>;</span><br></pre></td></tr></table></figure></blockquote>
+<ul>
+<li><strong>只读属性</strong></li>
+</ul>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="built_in">string</span> _name;</span><br><span class="line"><span class="keyword">public</span> <span class="built_in">string</span> Name &#123; <span class="keyword">get</span> =&gt; _name; &#125;</span><br><span class="line"><span class="keyword">public</span> <span class="built_in">string</span> Id &#123;<span class="keyword">get</span>;&#125;=Guid.NewGuid().ToString(); <span class="comment">// 自动实现的自读属性</span></span><br><span class="line"><span class="comment">// 只读属性可以显示的在构造函数中初始化</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Book</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Title &#123; <span class="keyword">get</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="title">Book</span>(<span class="params"><span class="built_in">string</span> title</span>)</span> =&gt; Title = title;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>表达式体属性</strong></li>
+</ul>
+<p>对只实现get访问器的属性，可以借用“&#x3D;&gt;”符合简化语法，为其赋值一个表达式。在后台，编译器使用get访问器创建一个实现。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="keyword">readonly</span> <span class="built_in">string</span> _firstName;</span><br><span class="line"><span class="keyword">public</span> <span class="built_in">string</span> FirstName =&gt; _firstName;</span><br><span class="line"><span class="keyword">private</span> <span class="keyword">readonly</span> <span class="built_in">string</span> _lastName;</span><br><span class="line"><span class="keyword">public</span> <span class="built_in">string</span> LastName =&gt; _lastName;</span><br><span class="line"><span class="keyword">public</span> <span class="built_in">string</span> FullName =&gt; <span class="string">$&quot;<span class="subst">&#123;FirstName&#125;</span><span class="subst">&#123;LastName&#125;</span>&quot;</span>;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>初始化的set访问器和init</strong></li>
+</ul>
+<p>C#9允许使用init关键字代替set关键字。</p>
+<p>核心结论是：<strong><code>set</code> 允许在任意时机修改属性值，而 <code>init</code> 仅允许在对象初始化阶段（创建时）赋值，后续无法修改</strong>，两者都是属性的赋值逻辑，但赋值时机和不可变性控制完全不同。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">class</span> <span class="title">Point</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">private</span> <span class="built_in">int</span> x &#123;<span class="keyword">get</span>;<span class="keyword">init</span>;&#125;</span><br><span class="line"></span><br><span class="line">        <span class="keyword">private</span> <span class="built_in">int</span> y &#123;<span class="keyword">get</span>;<span class="keyword">init</span>;&#125;</span><br><span class="line"></span><br><span class="line">        <span class="function"><span class="keyword">public</span> <span class="title">Point</span>(<span class="params"><span class="built_in">int</span> x, <span class="built_in">int</span> y</span>)</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">this</span>.x = x;</span><br><span class="line"></span><br><span class="line">            <span class="keyword">this</span>.y = y;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br></pre></td></tr></table></figure>
+<p><strong>一、核心定义与核心区别</strong></p>
+<table>
+<thead>
+<tr>
+<th align="center">特性</th>
+<th align="center"><code>set</code>（普通设置器）</th>
+<th align="center"><code>init</code>（初始化设置器，C# 9.0 + 引入）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="center"><strong>赋值时机</strong></td>
+<td align="center">任意时机（对象创建后可随时修改）</td>
+<td align="center">仅对象初始化阶段（创建时 &#x2F; 初始化表达式中）</td>
+</tr>
+<tr>
+<td align="center"><strong>不可变性</strong></td>
+<td align="center">可变（属性值可反复修改）</td>
+<td align="center">只读（初始化后无法修改，类似<code>readonly</code>字段）</td>
+</tr>
+<tr>
+<td align="center"><strong>使用场景</strong></td>
+<td align="center">需动态修改的属性（如用户昵称、订单状态）</td>
+<td align="center">初始化后不允许修改的属性（如用户 ID、商品编号）</td>
+</tr>
+<tr>
+<td align="center"><strong>底层逻辑</strong></td>
+<td align="center">编译为普通的 set 方法</td>
+<td align="center">编译为特殊的 init 方法，运行时校验赋值时机</td>
+</tr>
+</tbody></table>
+<p><strong>二、关键使用场景与示例说明（无代码冗余，仅核心逻辑）</strong></p>
+<p><strong>1. <code>set</code> 的典型场景</strong></p>
+<ul>
+<li>适用于属性值需要动态更新的场景，比如用户的年龄、订单的支付状态：<ul>
+<li>对象创建后，可通过 <code>对象.属性 = 值</code> 随时修改；</li>
+<li>支持在属性内添加校验逻辑（如年龄范围检查）。</li>
+</ul>
+</li>
+</ul>
+<p><strong>2. <code>init</code> 的典型场景</strong></p>
+<ul>
+<li>适用于 “初始化后固定不变” 的属性，比如对象的唯一标识（ID）、创建时间：<ul>
+<li>仅能在「对象实例化时」（构造函数、对象初始化器）赋值；</li>
+<li>初始化完成后，任何修改该属性的操作都会编译报错；</li>
+<li>替代传统 “只读属性 + 构造函数赋值” 的写法，更简洁。</li>
+</ul>
+</li>
+</ul>
+<p><strong>三、核心注意事项</strong></p>
+<ol>
+<li><strong>版本要求</strong>：<code>init</code> 是 C# 9.0 及以上版本才支持的特性，低版本（如 C# 8.0 及以下）无法使用；</li>
+<li>与 <code>readonly</code> 的关系<ul>
+<li><code>init</code> 是属性级别的 “只读”，<code>readonly</code> 是字段级别的 “只读”；</li>
+<li><code>init</code> 属性的底层字段可仍为普通字段，但赋值时机被限制；</li>
+</ul>
+</li>
+<li>赋值方式限制<ul>
+<li><code>init</code> 属性仅能通过：构造函数、对象初始化器（<code>new Class { Prop = 值 }</code>）、with 表达式（记录类型）赋值；</li>
+<li>即使是类内部的方法，也无法在初始化完成后修改 <code>init</code> 属性。</li>
+</ul>
+</li>
+</ol>
+<ul>
+<li><strong>自定义逻辑</strong></li>
+</ul>
+<p>可以在 get 和 set 访问器中包含自定义的逻辑。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Person</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">private</span> <span class="built_in">string</span> name;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> Name</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">get</span> &#123; <span class="keyword">return</span> name; &#125;</span><br><span class="line">        <span class="keyword">set</span></span><br><span class="line">        &#123;</span><br><span class="line">            <span class="keyword">if</span> (<span class="built_in">string</span>.IsNullOrWhiteSpace(<span class="keyword">value</span>))</span><br><span class="line">                <span class="keyword">throw</span> <span class="keyword">new</span> ArgumentException(<span class="string">&quot;Name cannot be empty.&quot;</span>);</span><br><span class="line">            name = <span class="keyword">value</span>;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>计算属性</strong></li>
+</ul>
+<p>属性也可以是计算的，不依赖于字段。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Rectangle</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Width &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Height &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Area</span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">get</span> &#123; <span class="keyword">return</span> Width * Height; &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="3-3-4-方法"><a href="#3-3-4-方法" class="headerlink" title="3.3.4 方法"></a>3.3.4 方法</h2><p>略</p>
+<h2 id="3-3-5-构造函数"><a href="#3-3-5-构造函数" class="headerlink" title="3.3.5 构造函数"></a>3.3.5 构造函数</h2><p>略</p>
+<h2 id="3-3-6-局部函数"><a href="#3-3-6-局部函数" class="headerlink" title="3.3.6 局部函数"></a>3.3.6 局部函数</h2><p>C# 7.0引入了局部函数，这是在方法、构造函数或其他函数内定义的嵌套函数。局部函数可以访问包含它们的函数的局部变量和参数，并且可以与外部函数的变量和参数具有相同的名称。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">MyMethod</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="built_in">int</span> x = <span class="number">5</span>;</span><br><span class="line">    <span class="function"><span class="keyword">void</span> <span class="title">MyLocalFunction</span>(<span class="params"><span class="built_in">int</span> y</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">$&quot;x + y = <span class="subst">&#123;x + y&#125;</span>&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">    MyLocalFunction(<span class="number">10</span>);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="3-3-7-泛型方法"><a href="#3-3-7-泛型方法" class="headerlink" title="3.3.7 泛型方法"></a>3.3.7 泛型方法</h2><figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Swap</span>&lt;<span class="title">T</span>&gt;(<span class="params">T a, T b</span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// ...</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="3-3-8-扩展方法"><a href="#3-3-8-扩展方法" class="headerlink" title="3.3.8 扩展方法"></a>3.3.8 扩展方法</h2><p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/TangQF/articles/18644779">C# 扩展方法详解 - 我是唐青枫 - 博客园</a></p>
+<p>扩展方法是一种特殊的静态方法，可以像实例方法一样调用，但实际上是静态的。这些方法可以扩展现有类型的功能，而无需修改类型的定义。</p>
+<p>定义扩展方法的步骤</p>
+<ol>
+<li>静态类：扩展方法必须定义在一个静态类中。</li>
+<li>静态方法：扩展方法本身必须是静态的。</li>
+<li><code>this</code> 参数：扩展方法的第一个参数前加上 <code>this</code> 关键字，指定要扩展的类型</li>
+</ol>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title">CollectionExtensions</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="built_in">string</span> <span class="title">ToFormattedString</span>&lt;<span class="title">T</span>&gt;(<span class="params"><span class="keyword">this</span> IEnumerable&lt;T&gt; collection</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">return</span> <span class="built_in">string</span>.Join(<span class="string">&quot;, &quot;</span>, collection);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用扩展方法</span></span><br><span class="line"><span class="keyword">class</span> <span class="title">Program</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Main</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="keyword">var</span> numbers = <span class="keyword">new</span> List&lt;<span class="built_in">int</span>&gt; &#123; <span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span> &#125;;</span><br><span class="line">        <span class="built_in">string</span> result = numbers.ToFormattedString(); <span class="comment">// 调用扩展方法</span></span><br><span class="line">        Console.WriteLine(result); <span class="comment">// 输出：1, 2, 3, 4, 5</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<h2 id="3-3-9-匿名类型"><a href="#3-3-9-匿名类型" class="headerlink" title="3.3.9 匿名类型"></a>3.3.9 匿名类型</h2><p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/dw039/p/7472119.html">C# 匿名对象（匿名类型）、var、动态类型 dynamic - DW039 - 博客园</a></p>
+<p> C# 中<strong>匿名对象（匿名类型）</strong>、<code>var</code>、<code>dynamic</code> 三者的区别，核心结论是：<code>var</code> 是编译期的类型推导关键字，匿名对象是编译期确定的无名类型，<code>dynamic</code> 是运行期动态解析的类型，三者的核心差异在于「类型确定时机」和「类型安全性」。</p>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th>匿名对象（匿名类型）</th>
+<th><code>var</code>（类型推导）</th>
+<th><code>dynamic</code>（动态类型）</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>本质</strong></td>
+<td>编译器自动生成的无名、不可变的引用类型</td>
+<td>编译期类型推导关键字（无实际类型，仅简化写法）</td>
+<td>运行期解析类型的关键字（绕过编译期类型检查）</td>
+</tr>
+<tr>
+<td><strong>类型确定时机</strong></td>
+<td>编译期（编译器生成唯一的匿名类型）</td>
+<td>编译期（推导为实际类型）</td>
+<td>运行期（仅在执行时确定类型）</td>
+</tr>
+<tr>
+<td><strong>类型安全性</strong></td>
+<td>类型安全（编译期校验）</td>
+<td>类型安全（编译期校验）</td>
+<td>非类型安全（编译期不校验，运行期可能报错）</td>
+</tr>
+<tr>
+<td><strong>可变性</strong></td>
+<td>属性只读（初始化后无法修改）</td>
+<td>取决于推导的实际类型（可变 &#x2F; 不可变）</td>
+<td>无编译期限制，运行期按实际类型判断</td>
+</tr>
+<tr>
+<td><strong>成员访问</strong></td>
+<td>仅能访问初始化时定义的属性</td>
+<td>可访问推导类型的所有成员</td>
+<td>可任意访问成员（编译期不报错，运行期不存在则抛异常）</td>
+</tr>
+<tr>
+<td><strong>版本支持</strong></td>
+<td>C# 3.0+</td>
+<td>C# 3.0+</td>
+<td>C# 4.0+</td>
+</tr>
+<tr>
+<td><strong>核心用途</strong></td>
+<td>临时封装少量数据（如 LINQ 查询结果）</td>
+<td>简化变量声明（避免冗长的类型名）</td>
+<td>与动态语言（如 Python&#x2F;JS）交互、COM 组件调用</td>
+</tr>
+</tbody></table>
+<p><strong>匿名对象（匿名类型）</strong></p>
+<ul>
+<li><strong>典型场景</strong>：LINQ 查询中临时封装结果、方法内临时传递少量数据，无需定义正式类；</li>
+</ul>
+<p><strong><code>var</code>（类型推导）</strong></p>
+<ul>
+<li><strong>典型场景</strong>：简化冗长的类型声明（如<code>Dictionary&lt;string, List&lt;int&gt;&gt;</code>、LINQ 查询结果）；</li>
+</ul>
+<p><strong><code>dynamic</code>（动态类型）</strong></p>
+<ul>
+<li><strong>典型场景</strong>：调用 COM 组件（如 Office 互操作）、与动态语言交互、JSON 动态解析（无固定模型）；</li>
+</ul>
+<p><strong>核心注意事项</strong></p>
+<blockquote>
+<p><strong>匿名对象 vs <code>var</code> 的关系</strong>：</p>
+<ul>
+<li>匿名对象必须配合<code>var</code>声明（因为无类型名），如<code>var obj = new { Name = &quot;张三&quot;, Age = 20 };</code>；</li>
+<li><code>var</code> 可用于任何类型（如<code>var i = 10;</code> 推导为<code>int</code>），并非仅匿名对象。</li>
+</ul>
+<p><strong><code>dynamic</code> 与 <code>var</code> 的本质区别</strong>：</p>
+<ul>
+<li><code>var</code> 是 “语法糖”，编译后类型固定，无性能损耗；</li>
+<li><code>dynamic</code> 是 “运行期类型”，编译期无类型信息，有性能损耗且不安全。</li>
+</ul>
+<p><strong>匿名对象的不可变性</strong>：</p>
+<p>匿名对象的属性是只读的，<code>obj.Name = &quot;李四&quot;;</code> 会直接编译报错，而<code>var</code>声明的普通对象（如<code>var list = new List&lt;int&gt;();</code>）可正常修改。</p>
+</blockquote>
+<h1 id="3-4-记录"><a href="#3-4-记录" class="headerlink" title="3.4 记录"></a>3.4 记录</h1><p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/sexintercourse/p/18653541">C# 9.0新特性详解系列之五：记录(record)和with表达式 - 漫思 - 博客园</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/TangQF/articles/19380483">深入理解 C#.NET record：不可变对象与值语义的现代实践 - 我是唐青枫 - 博客园</a></p>
+<p><code>record</code> 是 <code>C# 9</code> 引入的新引用类型（<code>Reference Type</code>），专门用于数据导向（<code>Data-Oriented</code>）的不可变对象。特别适合用于表示不可变的数据传输对象（<code>DTO</code>）、值对象和领域模型。</p>
+<p>⚠️ 主要特性：</p>
+<ul>
+<li>内置值相等性：两个 <code>record</code> 实例如果属性值相同，则被认为相等（值相等）。</li>
+<li>简洁语法：通过“主构造函数”直接定义属性。</li>
+<li>不可变设计：推荐使用 <code>init</code> 访问器，实现只读属性。</li>
+<li>模式匹配友好：可以用 <code>with</code>、<strong>解构</strong>等简化数据处理。</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>特性</th>
+<th><code>class</code></th>
+<th><code>struct</code></th>
+<th><code>record</code>（class）</th>
+<th><code>record struct</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>类型</td>
+<td>引用类型</td>
+<td>值类型</td>
+<td>引用类型</td>
+<td>值类型</td>
+</tr>
+<tr>
+<td>相等性</td>
+<td>引用相等</td>
+<td>值相等</td>
+<td><strong>值相等</strong></td>
+<td><strong>值相等</strong></td>
+</tr>
+<tr>
+<td>默认不可变</td>
+<td>❌（可变）</td>
+<td>❌（可变）</td>
+<td>✅（推荐 <code>init</code>）</td>
+<td>✅（推荐 <code>readonly</code>）</td>
+</tr>
+<tr>
+<td>内存分配</td>
+<td>堆</td>
+<td>栈&#x2F;堆</td>
+<td>堆</td>
+<td>栈&#x2F;堆</td>
+</tr>
+<tr>
+<td>继承</td>
+<td>支持</td>
+<td>仅接口</td>
+<td>支持</td>
+<td>仅接口</td>
+</tr>
+<tr>
+<td><code>with</code> 表达式</td>
+<td>❌</td>
+<td>❌</td>
+<td>✅</td>
+<td>✅</td>
+</tr>
+</tbody></table>
+<p><strong><code>with</code>表达式</strong></p>
+<p>C# 9 引入了 <strong>with 表达式</strong>，为不可变数据类 型的副本创建提供了简洁、安全的语法支持。该特性主要作用于记录（record）类型，允许开发者基于现有实例生成一个新实例，并在新实例中修改指定属性，而原始对象保持不变。</p>
+<p><strong>不可变性与记录类型</strong>、<br>在函数式编程理念影响下，不可变性成为现代 C# 开发的重要原则。通过定义 record 类型，C# 自动提供值语义和内置的相等性比较：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">record</span> <span class="title">Person</span>(<span class="params"><span class="built_in">string</span> Name, <span class="built_in">int</span> Age</span>)</span>;</span><br></pre></td></tr></table></figure>
+
+<p>此类一旦创建，其属性默认不应被修改。但实际场景中常需“修改并生成新对象”，此时 with 表达式便发挥关键作用。</p>
+<p><strong>with 表达式的语法与行为</strong><br>使用 with 表达式可轻松创建修改后的副本：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> person1 = <span class="keyword">new</span> Person(<span class="string">&quot;Alice&quot;</span>, <span class="number">30</span>);</span><br><span class="line"><span class="keyword">var</span> person2 = person1 <span class="keyword">with</span> &#123; Age = <span class="number">35</span> &#125;;</span><br><span class="line"><span class="comment">// person1 仍为 Alice, 30；person2 为 Alice, 35</span></span><br></pre></td></tr></table></figure>
+<p>上述代码中，with { Age &#x3D; 35 } 创建了一个新实例，仅改变 Age 属性，其余字段从原实例复制。</p>
+<p><strong>属性复制机制说明</strong></p>
+<ul>
+<li>with 表达式调用编译器生成的 <code>Clone()</code> 方法获取对象副本</li>
+<li>随后对指定属性执行赋值操作</li>
+<li>最终返回新的 record 实例，不修改原对象</li>
+</ul>
+<p> <strong>核心能力</strong></p>
+<ol>
+<li><strong>值相等</strong>：区别普通 class 的引用相等；数据相同就相等。</li>
+<li><strong>with 表达式</strong>：非破坏性修改，复制一份，只改指定成员</li>
+</ol>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> p1 = <span class="keyword">new</span> Point(<span class="number">1</span>,<span class="number">2</span>);</span><br><span class="line"><span class="keyword">var</span> p2 = p1 <span class="keyword">with</span> &#123; X = <span class="number">10</span> &#125;;</span><br></pre></td></tr></table></figure>
+<ol start="3">
+<li><strong>解构</strong>：位置记录支持解构<br><strong>解构（Deconstruct）</strong>：一次性把一个对象里面一组值拆出来，赋值给多个变量，不用逐个点属性取。</li>
+</ol>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> (x,y) = p1;</span><br></pre></td></tr></table></figure>
+
+<ol start="4">
+<li>继承：只有 <code>record class</code> 可以继承另一个 <code>record class</code>；<code>record struct</code> 不能继承。</li>
+</ol>
+<h1 id="3-5-结构"><a href="#3-5-结构" class="headerlink" title="3.5 结构"></a>3.5 结构</h1><p>参考：<a target="_blank" rel="noopener" href="https://www.runoob.com/csharp/csharp-struct.html">C# 结构体（Struct） | 菜鸟教程</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/chenlight/p/16063780.html">C# 结构体：定义、示例、最佳实践和陷阱 - chenlight - 博客园</a></p>
+<h1 id="3-6-枚举"><a href="#3-6-枚举" class="headerlink" title="3.6 枚举"></a>3.6 枚举</h1><p>略</p>
+<h1 id="3-7-ref、in和out"><a href="#3-7-ref、in和out" class="headerlink" title="3.7 ref、in和out"></a>3.7 ref、in和out</h1><p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/TangQF/articles/18943640">C#.NET in、out、ref详解 - 我是唐青枫 - 博客园</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://blog.csdn.net/caifox/article/details/147963076">C# 中的 ref 和 out 深入解析与实用教程_c# ref-CSDN博客</a></p>
+<p>在 <code>C#</code> 中，<code>in、ref</code> 和 <code>out</code> 是用于修改方法参数传递方式的关键字，它们决定了参数是按值传递还是按引用传递，以及参数是否必须在传递前初始化。</p>
+<p><strong>基本语义对比</strong></p>
+<table>
+<thead>
+<tr>
+<th>修饰符</th>
+<th>传递方式</th>
+<th>可读写性</th>
+<th>必须初始化</th>
+<th>调用前必须赋值</th>
+<th>典型场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>ref</code></td>
+<td>引用传递</td>
+<td>可读可写</td>
+<td>需先在调用前初始化</td>
+<td>是</td>
+<td>修改调用者变量；传大对象避免拷贝</td>
+</tr>
+<tr>
+<td><code>in</code></td>
+<td>只读引用传递</td>
+<td>只读（不能赋值）</td>
+<td>需先在调用前初始化</td>
+<td>是</td>
+<td>传递大值类型以避免拷贝</td>
+</tr>
+<tr>
+<td><code>out</code></td>
+<td>引用传递</td>
+<td>必须在方法体内赋值</td>
+<td>调用前可未初始化</td>
+<td>否</td>
+<td>返回多个值</td>
+</tr>
+</tbody></table>
+<h1 id="3-8-元组"><a href="#3-8-元组" class="headerlink" title="3.8 元组"></a>3.8 元组</h1><p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/jiangxianshen/p/18438978">C# Tuple 元组详解 - #疆先绅# - 博客园</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/TangQF/articles/19266439">一文理解 C#.NET Tuples：从基础到高级应用 - 我是唐青枫 - 博客园</a></p>
+<p><strong>元组（Tuple）</strong>：元组是通过System.Tuple类库实现的，它是一个引用类型。元组的元素数量最多可以包含8个。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 创建一个元组</span></span><br><span class="line">Tuple&lt;<span class="built_in">string</span>, <span class="built_in">int</span>, <span class="built_in">decimal</span>&gt; tuple = <span class="keyword">new</span> Tuple&lt;<span class="built_in">string</span>,<span class="built_in">int</span>,<span class="built_in">decimal</span>&gt;(<span class="string">&quot;孙悟空&quot;</span>, <span class="number">28</span>, <span class="number">6666m</span>);</span><br><span class="line"><span class="comment">// 访问元组中的元素</span></span><br><span class="line">Console.WriteLine(<span class="string">&quot;元素1：&#123;0&#125;&quot;</span>, tuple.Item1);</span><br><span class="line">Console.WriteLine(<span class="string">&quot;元素2：&#123;0&#125;&quot;</span>, tuple.Item2);</span><br><span class="line">Console.WriteLine(<span class="string">&quot;元素3：&#123;0&#125;&quot;</span>, tuple.Item3);</span><br></pre></td></tr></table></figure>
+
+<h1 id="3-9-值元组（ValueTuple）"><a href="#3-9-值元组（ValueTuple）" class="headerlink" title="3.9 值元组（ValueTuple）"></a>3.9 值元组（ValueTuple）</h1><p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/cdaniu/p/15212967.html">C# 9.0元组(Tuple) 之 ValueTuple(值元组)与 Tuple(引用元组) 详细解说 - 小林野夫 - 博客园</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://www.cainiaojc.com/csharp/csharp-valuetuple.html">C# ValueTuple（值元组） - C#教程 - 菜鸟教程</a></p>
+<p><strong>值元组（ValueTuple）</strong>：值元组是C# 7.0引入的新特性，它是一个值类型。值元组的元素数量没有限制。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 创建一个值元组</span></span><br><span class="line">(<span class="built_in">int</span>, <span class="built_in">string</span>, <span class="built_in">bool</span>) valueTuple = (<span class="number">1</span>, <span class="string">&quot;元组&quot;</span>, <span class="literal">true</span>);</span><br><span class="line"><span class="comment">// 访问值元组中的元素</span></span><br><span class="line">Console.WriteLine(<span class="string">&quot;元素1：&#123;0&#125;&quot;</span>, valueTuple.Item1);</span><br><span class="line">Console.WriteLine(<span class="string">&quot;元素2：&#123;0&#125;&quot;</span>, valueTuple.Item2);</span><br><span class="line">Console.WriteLine(<span class="string">&quot;元素3：&#123;0&#125;&quot;</span>, valueTuple.Item3);</span><br></pre></td></tr></table></figure>
+
+<p>参考：<a target="_blank" rel="noopener" href="https://blog.csdn.net/AlgoInk/article/details/154240197">【C#值元组与引用元组深度解析】：揭秘高性能编程的底层秘密-CSDN博客</a></p>
+<p><strong>引用元组简介</strong><br>引用元组是.NET Framework早期版本中提供的类类型，位于System.Tuple命名空间下。它是引用类型，分配在堆上，且字段只能通过Item1、Item2等访问。<br>值元组是结构体（struct），值类型，性能更高<br>引用元组是类（class），引用类型，可能带来GC压力<br>值元组支持字段命名，引用元组不支持<br>值元组可变，引用元组不可变</p>
+<table>
+<thead>
+<tr>
+<th align="left">特性</th>
+<th align="left">值元组 (ValueTuple)</th>
+<th align="left">引用元组 (Tuple)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td align="left">类型类别</td>
+<td align="left">值类型（结构体）</td>
+<td align="left">引用类型（类）</td>
+</tr>
+<tr>
+<td align="left">内存分配</td>
+<td align="left">栈上分配</td>
+<td align="left">堆上分配</td>
+</tr>
+<tr>
+<td align="left">字段命名</td>
+<td align="left">支持</td>
+<td align="left">不支持</td>
+</tr>
+<tr>
+<td align="left">性能</td>
+<td align="left">高</td>
+<td align="left">较低</td>
+</tr>
+</tbody></table>
+<h1 id="3-10-解构"><a href="#3-10-解构" class="headerlink" title="3.10 解构"></a>3.10 解构</h1><p>参考：<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/402907599">(66 封私信 &#x2F; 80 条消息) 使用 C# 中的解构 - 知乎</a></p>
+<p><strong>解构</strong>是将一个对象分割成若干部分并将其存储到新的变量中。在 C# 中，解构可以方便地一次性将一个对象的多个成员的值存储到多个变量中。</p>
+<ul>
+<li><strong>解构元组</strong></li>
+</ul>
+<p>元组为方法返回多个值提供了便捷，无需创建额外的类型来承载返回的值。例如，下面这个方法使用元组返回两个值：</p>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="function"><span class="keyword">public</span> <span class="keyword">static</span> (<span class="params"><span class="built_in">string</span>, <span class="built_in">string</span>, <span class="built_in">int</span></span>) <span class="title">GetPerson</span>()</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> firstName = <span class="string">&quot;Liam&quot;</span>;</span><br><span class="line">    <span class="keyword">var</span> lastName = <span class="string">&quot;Wang&quot;</span>;</span><br><span class="line">    <span class="keyword">var</span> age = <span class="number">18</span>;</span><br><span class="line">    <span class="keyword">return</span> (firstName, lastName, age);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>对于检索这个方法返回元组的各成员，如果不使用解构，我们可能需要这样写：</p>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> person = GetPerson();</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> firstName = person.Item1;</span><br><span class="line"><span class="keyword">var</span> lastName = person.Item2;</span><br><span class="line"><span class="keyword">var</span> age = person.Item3;</span><br></pre></td></tr></table></figure>
+
+<p>使用解构，则可以一次性将元组的各成员分别赋值给不同的变量，可以这样写：</p>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">(<span class="built_in">string</span> firstName, <span class="built_in">string</span> lastName, <span class="built_in">int</span> age) = GetPerson();</span><br><span class="line"></span><br><span class="line"><span class="comment">// firstName = &quot;Liam&quot;</span></span><br><span class="line"><span class="comment">// lastName = &quot;Wang&quot;</span></span><br><span class="line"><span class="comment">// age = 18</span></span><br></pre></td></tr></table></figure>
+
+<p>也可以使用 <code>var</code> 自动推断各个变量的类型：</p>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> (firstName, lastName, age) = GetPerson();</span><br><span class="line"></span><br><span class="line"><span class="comment">// firstName = &quot;Liam&quot;</span></span><br><span class="line"><span class="comment">// lastName = &quot;Wang&quot;</span></span><br><span class="line"><span class="comment">// age = 18</span></span><br></pre></td></tr></table></figure>
+
+<p>元组的解构是基于成员的位置顺序来的，即将 <code>Item1</code> 赋给第一上变量，将 <code>Item2</code> 赋给第二个变量……。</p>
+<p>但是，一旦你使用解构检索元组，你就必须处理它的各个成员。我们可以使用 <strong>弃元</strong>（<code>_</code>）来处理我们不关心的成员，只获取元组中的我们需要的部分成员。例如：</p>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> (firstName, _, _) = GetPerson();</span><br><span class="line"></span><br><span class="line"><span class="comment">// firstName = &quot;Liam&quot;</span></span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>解构类</strong></li>
+</ul>
+<p>我们也可以对类进行解构，并像对元组那样访问特定的字段。但为了实现这个目的，我们需要给类添加一个 <code>Deconstruct()</code> 方法，例如：</p>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">Person</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> FirstName &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">string</span> LastName &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line">    <span class="keyword">public</span> <span class="built_in">int</span> Age &#123; <span class="keyword">get</span>; <span class="keyword">set</span>; &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Deconstruct</span>(<span class="params"><span class="keyword">out</span> <span class="built_in">string</span> firstName, <span class="keyword">out</span> <span class="built_in">string</span> lastName, <span class="keyword">out</span> <span class="built_in">int</span> age</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        firstName = FirstName;</span><br><span class="line">        lastName = LastName;</span><br><span class="line">        age = Age;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>然后可以和元组对象一样使用解构：</p>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">var</span> person = <span class="keyword">new</span> Person &#123; FirstName = <span class="string">&quot;Liam&quot;</span>, LastName = <span class="string">&quot;Liam&quot;</span>, Age = <span class="number">18</span> &#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> (firstName, lastName, age) = person;</span><br></pre></td></tr></table></figure>
+
+<p>也可以通过静态扩展方法的方式给类的实例添加 <code>Deconstruct()</code> 方法，比如：</p>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">class</span> <span class="title">PersonExtensions</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Deconstruct</span>(<span class="params"><span class="keyword">this</span> Person person,</span></span></span><br><span class="line"><span class="params"><span class="function">      <span class="keyword">out</span> <span class="built_in">string</span> firstName, <span class="keyword">out</span> <span class="built_in">string</span> lastName, <span class="keyword">out</span> <span class="built_in">int</span> age</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        firstName = person.FirstName;</span><br><span class="line">        lastName = person.LastName;</span><br><span class="line">        age = person.Age;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>解构记录</strong></li>
+</ul>
+<p>C# 9 的记录（Record）类型和元组一样，可以根据成员顺序直接解构。例如：</p>
+<figure class="highlight csharp"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">record</span> <span class="title">Person</span>(<span class="title">string</span> <span class="title">FirstName</span>, <span class="title">string</span> <span class="title">LastName</span>, <span class="title">int</span> <span class="title">age</span>);</span><br><span class="line"></span><br><span class="line"><span class="function"><span class="keyword">static</span> <span class="keyword">void</span> <span class="title">Main</span>(<span class="params"><span class="built_in">string</span>[] <span class="keyword">args</span></span>)</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">var</span> person = <span class="keyword">new</span> Person(<span class="string">&quot;Liam&quot;</span>, <span class="string">&quot;Wang&quot;</span>, <span class="number">18</span>);</span><br><span class="line"></span><br><span class="line">    <span class="keyword">var</span> (firstName, lastName, age) = person;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// firstName = &quot;Liam&quot;</span></span><br><span class="line"><span class="comment">// lastName = &quot;Wang&quot;</span></span><br><span class="line"><span class="comment">// age = 18</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>记录类型</strong>既可以和类一样有具名成员，也可以和元组一样有基于成员顺序的可解构特性，不需要单独定义 <code>Deconstruct()</code> 方法。</p>
+</blockquote>
+<h1 id="3-11-模式匹配"><a href="#3-11-模式匹配" class="headerlink" title="3.11 模式匹配"></a>3.11 模式匹配</h1><p>参考：2.4.2  is 运算符的模式匹配</p>
+<h1 id="3-12-分部类"><a href="#3-12-分部类" class="headerlink" title="3.12 分部类"></a>3.12 分部类</h1><p>参考：<a target="_blank" rel="noopener" href="https://www.cainiaojc.com/csharp/csharp-partial-class.html">C# 分部类和方法（Partial） - C#教程 - 菜鸟教程</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://blog.csdn.net/weixin_45328355/article/details/158506876">C#中分部类和分部方法(partial)-CSDN博客</a></p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://kite-sky.github.io">断了线的风筝</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://kite-sky.github.io/2026/12/19/%E7%AC%AC3%E7%AB%A0-%E7%B1%BB%E3%80%81%E8%AE%B0%E5%BD%95%E3%80%81%E7%BB%93%E6%9E%84%E5%92%8C%E5%85%83%E7%BB%84/">https://kite-sky.github.io/2026/12/19/%E7%AC%AC3%E7%AB%A0-%E7%B1%BB%E3%80%81%E8%AE%B0%E5%BD%95%E3%80%81%E7%BB%93%E6%9E%84%E5%92%8C%E5%85%83%E7%BB%84/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://kite-sky.github.io" target="_blank">断了线的风筝</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="/img/avatar.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/19/%E7%AC%AC6%E7%AB%A0-%E6%95%B0%E7%BB%84/" title="第6章-数组"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">第6章-数组</div></div><div class="info-2"><div class="info-item-1">6.1 相同类型的多个对象 注意：如果使用不同类型的多个对象。可以通过类、结构、记录和元组使用它们。  6.2 简单数组略 6.3 多维数组略 6.4 锯齿数组123456// 例子private int[][] arr =&#123;    new[] &#123; 1, 2, 3 &#125;,    new[] &#123; 1, 2, 3, 4 &#125;&#125;;  略 6.5 Array类参考：C# Array 类 | 菜鸟教程 Array 类的属性 下表列出了 Array 类中一些最常用的属性：    属性名 说明 示例代码 输出    Length 获取数组中元素的总个数。 int[] arr = {1, 2, 3}; int length = arr.Length; 3   Rank 获取数组的维数（即数组的维度）。 int[,] matrix = new int[2, 3]; int rank = matrix.Rank; 2   IsFixedSize 判断数组的大小是否固定。 int[] arr = {1, 2, 3}; bool fixedSize...</div></div></div></a><a class="pagination-related" href="/2026/12/19/%E7%AC%AC30%E7%AB%A0-%E6%A8%A1%E5%BC%8F%E5%92%8Cxaml%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F/" title="第30章-模式和XAML应用程序"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">第30章-模式和XAML应用程序</div></div><div class="info-2"><div class="info-item-1">30.1 使用MVVM的原因30.2 MVVM模式30.3 模型30.4 服务30.5 视图模型30.6 事件传递消息</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">断了线的风筝</div><div class="author-info-description">做一只断了线的风筝，不问归处，只渡人间烟火与风月。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">10</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Kite-sky"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/Kite-sky" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="https://space.bilibili.com/432422567" target="_blank" title="Bilibili"><i class="fab fa-bilibili" style="color: #00aeec;"></i></a><a class="social-icon" href="/about/" target="_blank" title="微信公众号"><i class="fab fa-weixin" style="color: #07c160;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到断了线的风筝，这里记录技术与生活的点滴 ✨</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#3-1-%E5%88%9B%E5%BB%BA%E5%8F%8A%E5%85%B6%E4%BD%BF%E7%94%A8%E7%B1%BB%E5%9E%8B"><span class="toc-text">3.1 创建及其使用类型</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-2-%E6%8C%89%E5%80%BC%E4%BC%A0%E9%80%92%E5%92%8C%E6%8C%89%E5%BC%95%E7%94%A8%E4%BC%A0%E9%80%92"><span class="toc-text">3.2 按值传递和按引用传递</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-3-%E7%B1%BB"><span class="toc-text">3.3 类</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-1-%E5%AD%97%E6%AE%B5"><span class="toc-text">3.3.1 字段</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-2-%E5%8F%AA%E8%AF%BB%E5%AD%97%E6%AE%B5"><span class="toc-text">3.3.2 只读字段</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-3-%E5%B1%9E%E6%80%A7"><span class="toc-text">3.3.3 属性</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-4-%E6%96%B9%E6%B3%95"><span class="toc-text">3.3.4 方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-5-%E6%9E%84%E9%80%A0%E5%87%BD%E6%95%B0"><span class="toc-text">3.3.5 构造函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-6-%E5%B1%80%E9%83%A8%E5%87%BD%E6%95%B0"><span class="toc-text">3.3.6 局部函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-7-%E6%B3%9B%E5%9E%8B%E6%96%B9%E6%B3%95"><span class="toc-text">3.3.7 泛型方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-8-%E6%89%A9%E5%B1%95%E6%96%B9%E6%B3%95"><span class="toc-text">3.3.8 扩展方法</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-3-9-%E5%8C%BF%E5%90%8D%E7%B1%BB%E5%9E%8B"><span class="toc-text">3.3.9 匿名类型</span></a></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-4-%E8%AE%B0%E5%BD%95"><span class="toc-text">3.4 记录</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-5-%E7%BB%93%E6%9E%84"><span class="toc-text">3.5 结构</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-6-%E6%9E%9A%E4%B8%BE"><span class="toc-text">3.6 枚举</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-7-ref%E3%80%81in%E5%92%8Cout"><span class="toc-text">3.7 ref、in和out</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-8-%E5%85%83%E7%BB%84"><span class="toc-text">3.8 元组</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-9-%E5%80%BC%E5%85%83%E7%BB%84%EF%BC%88ValueTuple%EF%BC%89"><span class="toc-text">3.9 值元组（ValueTuple）</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-10-%E8%A7%A3%E6%9E%84"><span class="toc-text">3.10 解构</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-11-%E6%A8%A1%E5%BC%8F%E5%8C%B9%E9%85%8D"><span class="toc-text">3.11 模式匹配</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#3-12-%E5%88%86%E9%83%A8%E7%B1%BB"><span class="toc-text">3.12 分部类</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/c#%E5%9F%BA%E7%A1%80%E5%AF%BC%E8%AF%BB/" title="C#基础导读">C#基础导读</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC12%E7%AB%A0-%E5%8F%8D%E5%B0%84%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E5%92%8C%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8/" title="第12章-反射、元数据和源代码生成器">第12章-反射、元数据和源代码生成器</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC10%E7%AB%A0-%E9%94%99%E8%AF%AF%E5%92%8C%E5%BC%82%E5%B8%B8/" title="第10章-错误和异常">第10章-错误和异常</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC14%E7%AB%A0-%E5%BA%93%E3%80%81%E7%A8%8B%E5%BA%8F%E9%9B%86%E3%80%81%E5%8C%85%E5%92%8Cnuget/" title="第14章-库、程序集、包和NuGet">第14章-库、程序集、包和NuGet</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC11%E7%AB%A0-%E4%BB%BB%E5%8A%A1%E5%92%8C%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B/" title="第11章-任务和异步编程">第11章-任务和异步编程</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/background.jpg);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 断了线的风筝</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.1.260810</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.1.260810"></script><script src="/js/main.js?v=5.7.1.260810"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"data-lang":"zh-CN","data-input-position":"top","data-loading":"lazy"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'Kite-sky/Kite-sky.github.io',
+      'data-repo-id': 'R_kgDOUCyM8A',
+      'data-category-id': 'DIC_kwDOUCyM8M4DMCMN',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !false) {
+    if (false) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script><script>L2Dwidget.init({model:{jsonPath:"https://cdn.jsdelivr.net/npm/live2d-widget-model-shizuku@1.0.5/assets/shizuku.model.json",scale:1},display:{position:"right",width:120,height:200,hOffset:20,vOffset:0},mobile:{show:false},react:{opacityDefault:0.8,opacityOnHover:1}});</script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.1.260810"></script></div></div></body></html>

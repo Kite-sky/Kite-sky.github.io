@@ -1,0 +1,407 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>第7章-委托、lambda表达和事件 | 断了线的风筝</title><meta name="author" content="断了线的风筝"><meta name="copyright" content="断了线的风筝"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="ffffff"><meta name="description" content="7.1 引用方法略 7.2 委托参考：C# 委托（Delegate） | 菜鸟教程 参考：C# 委托、Action、Func、Event、Lambda 表达式详解（豆包总结） - 焦涛 - 博客园 委托是一种 引用类型，它专门用来「封装具有特定签名（参数列表+返回值）的方法」—— 可以把委托理解为「方法的契约」：只有符合契约的方法（参数类型&#x2F;数量、返回值一致）才能被委托引用。 委托的核心">
+<meta property="og:type" content="article">
+<meta property="og:title" content="第7章-委托、lambda表达和事件">
+<meta property="og:url" content="https://kite-sky.github.io/2026/12/19/%E7%AC%AC7%E7%AB%A0-%E5%A7%94%E6%89%98%E3%80%81lambda%E8%A1%A8%E8%BE%BE%E5%92%8C%E4%BA%8B%E4%BB%B6/index.html">
+<meta property="og:site_name" content="断了线的风筝">
+<meta property="og:description" content="7.1 引用方法略 7.2 委托参考：C# 委托（Delegate） | 菜鸟教程 参考：C# 委托、Action、Func、Event、Lambda 表达式详解（豆包总结） - 焦涛 - 博客园 委托是一种 引用类型，它专门用来「封装具有特定签名（参数列表+返回值）的方法」—— 可以把委托理解为「方法的契约」：只有符合契约的方法（参数类型&#x2F;数量、返回值一致）才能被委托引用。 委托的核心">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://kite-sky.github.io/img/avatar.png">
+<meta property="article:published_time" content="2026-12-18T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-19T06:33:23.520Z">
+<meta property="article:author" content="断了线的风筝">
+<meta property="article:tag" content="博客,NET,WPF,上位机,通信">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://kite-sky.github.io/img/avatar.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "第7章-委托、lambda表达和事件",
+  "url": "https://kite-sky.github.io/2026/12/19/%E7%AC%AC7%E7%AB%A0-%E5%A7%94%E6%89%98%E3%80%81lambda%E8%A1%A8%E8%BE%BE%E5%92%8C%E4%BA%8B%E4%BB%B6/",
+  "image": "https://kite-sky.github.io/img/avatar.png",
+  "datePublished": "2026-12-18T16:00:00.000Z",
+  "dateModified": "2026-12-19T06:33:23.520Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "断了线的风筝",
+      "url": "https://kite-sky.github.io"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.png"><link rel="canonical" href="https://kite-sky.github.io/2026/12/19/%E7%AC%AC7%E7%AB%A0-%E5%A7%94%E6%89%98%E3%80%81lambda%E8%A1%A8%E8%BE%BE%E5%92%8C%E4%BA%8B%E4%BB%B6/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="stylesheet" href="/css/index.css?v=5.7.1.260810"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@7.3.1/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        try {
+          const data = { value }
+
+          if (ttl != null) {
+            data.expiry = Date.now() + ttl * 86400000
+          }
+
+          localStorage.setItem(key, JSON.stringify(data))
+        } catch (e) {
+          console.error(e)
+        }
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return
+
+        try {
+          const data = JSON.parse(itemStr)
+
+          if (data.expiry && Date.now() > data.expiry) {
+            localStorage.removeItem(key)
+            return
+          }
+
+          return data.value
+        } catch {
+          localStorage.removeItem(key)
+        }
+      }
+    }
+
+    const scriptCache = new Map()
+    const cssCache = new Map()
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => {
+        if (scriptCache.has(url)) {
+          return scriptCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const script = document.createElement('script')
+
+          script.src = url
+          script.async = true
+
+          for (const key in attr) {
+            script.setAttribute(key, attr[key])
+          }
+
+          script.onload = resolve
+          script.onerror = reject
+
+          document.head.appendChild(script)
+        })
+
+        scriptCache.set(url, promise)
+
+        return promise
+      },
+      getCSS: (url, id) => {
+        if (cssCache.has(url)) {
+          return cssCache.get(url)
+        }
+
+        const promise = new Promise((resolve, reject) => {
+          const link = document.createElement('link')
+
+          link.rel = 'stylesheet'
+          link.href = url
+
+          if (id) {
+            link.id = id
+          }
+
+          link.onload = resolve
+          link.onerror = reject
+
+          document.head.appendChild(link)
+        })
+
+        cssCache.set(url, promise)
+
+        return promise
+      },
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const metaThemeColor = document.querySelector('meta[name="theme-color"]')
+      const activateDarkMode = () => {
+        document.documentElement.dataset.theme = 'dark'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.dataset.theme = 'light'
+        if (metaThemeColor !== null) {
+          metaThemeColor.setAttribute('content', 'ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: {"path":"/search.xml","preload":false,"top_n_per_article":1,"unescape":false,"pagination":{"enable":false,"hitsPerPage":8},"languages":{"hits_empty":"未找到符合您查询的内容：${query}","hits_stats":"共找到 ${hits} 篇文章"}},
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":true},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid@4.13.0/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '第7章-委托、lambda表达和事件',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="/css/custom.css?v=3"><meta name="generator" content="Hexo 8.1.2"><link rel="alternate" href="/atom.xml" title="断了线的风筝" type="application/atom+xml">
+</head><body><div id="loading-box"><div class="loading-left-bg"></div><div class="loading-right-bg"></div><div class="spinner-box"><div class="configure-border-1"><div class="configure-core"></div></div><div class="configure-border-2"><div class="configure-core"></div></div><div class="loading-word">加载中...</div></div></div><script>(()=>{
+  const $loadingBox = document.getElementById('loading-box')
+  const $body = document.body
+  const preloader = {
+    endLoading: () => {
+      if ($loadingBox.classList.contains('loaded')) return
+      $body.style.overflow = ''
+      $loadingBox.classList.add('loaded')
+    },
+    initLoading: () => {
+      $body.style.overflow = 'hidden'
+      $loadingBox.classList.remove('loaded')
+    }
+  }
+
+  preloader.initLoading()
+
+  if (document.readyState === 'complete') {
+    preloader.endLoading()
+  } else {
+    window.addEventListener('load', preloader.endLoading)
+    document.addEventListener('DOMContentLoaded', preloader.endLoading)
+    // Add timeout protection: force end after 7 seconds
+    setTimeout(preloader.endLoading, 7000)
+  }
+
+  if (false) {
+    btf.addGlobalFn('pjaxSend', preloader.initLoading, 'preloader_init')
+    btf.addGlobalFn('pjaxComplete', preloader.endLoading, 'preloader_end')
+  }
+})()</script><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">10</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg fixed" id="page-header" style="background-image: url(/img/background.jpg);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">断了线的风筝</span></a><a class="nav-page-title" href="/"><span class="site-name">第7章-委托、lambda表达和事件</span><span class="site-name"><i class="fa-solid fa-circle-arrow-left"></i><span>  返回首页</span></span></a></span><div id="menus"><div id="search-button"><span class="site-page social-icon search"><i class="fas fa-search fa-fw"></i><span> 搜索</span></span></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/archives/"><i class="fa-fw fas fa-archive"></i><span> 归档</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fas fa-link"></i><span> 友链</span></a></div><div class="menus_item"><a class="site-page" href="/about/"><i class="fa-fw fas fa-heart"></i><span> 关于</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">第7章-委托、lambda表达和事件</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-19T06:33:23.520Z" title="更新于 2026-12-19 14:33:23">2026-12-19</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/C-%E5%9F%BA%E7%A1%80/">C#基础</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-wordcount"><i class="far fa-file-word fa-fw post-meta-icon"></i><span class="post-meta-label">总字数:</span><span class="word-count">1743</span><span class="post-meta-separator">|</span><i class="far fa-clock fa-fw post-meta-icon"></i><span class="post-meta-label">阅读时长:</span><span>8 分钟</span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="7-1-引用方法"><a href="#7-1-引用方法" class="headerlink" title="7.1 引用方法"></a>7.1 引用方法</h1><p>略</p>
+<h1 id="7-2-委托"><a href="#7-2-委托" class="headerlink" title="7.2 委托"></a>7.2 委托</h1><p>参考：<a target="_blank" rel="noopener" href="https://www.runoob.com/csharp/csharp-delegate.html">C# 委托（Delegate） | 菜鸟教程</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/Joetao/articles/19313752">C# 委托、Action、Func、Event、Lambda 表达式详解（豆包总结） - 焦涛 - 博客园</a></p>
+<p>委托是一种 <strong>引用类型</strong>，它专门用来「封装具有特定签名（参数列表+返回值）的方法」—— 可以把委托理解为「方法的契约」：只有符合契约的方法（参数类型&#x2F;数量、返回值一致）才能被委托引用。</p>
+<p>委托的核心价值：<strong>将方法作为参数传递</strong>，实现代码的灵活性和解耦（比如回调函数场景）。</p>
+<ol>
+<li><p><strong>定义与使用步骤</strong></p>
+<p><strong>步骤1：定义委托（声明”方法契约”）</strong></p>
+<p>语法：<code>delegate 返回值类型 委托名(参数列表);</code></p>
+<p><strong>步骤2：实现符合契约的方法</strong></p>
+<p><strong>步骤3：创建委托实例并绑定方法</strong></p>
+<p><strong>步骤4：调用委托（间接调用绑定的方法）</strong></p>
+</li>
+<li><p><strong>经典示例：委托实现”计算回调”</strong></p>
+<p>需求：实现一个通用计算方法，支持动态传入「加法&#x2F;减法&#x2F;乘法」逻辑。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 1. 定义委托（契约：接收两个int，返回int）</span></span><br><span class="line"><span class="function"><span class="keyword">public</span> <span class="built_in">delegate</span> <span class="built_in">int</span> <span class="title">CaculateDelegate</span>(<span class="params"><span class="built_in">int</span> a, <span class="built_in">int</span> b</span>)</span>;</span><br><span class="line"></span><br><span class="line"><span class="keyword">internal</span> <span class="keyword">class</span> <span class="title">DelegateStudy</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// 2. 实现符合契约的具体方法</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="built_in">int</span> <span class="title">Add</span>(<span class="params"><span class="built_in">int</span> a, <span class="built_in">int</span> b</span>)</span> =&gt; a + b;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="built_in">int</span> <span class="title">Sub</span>(<span class="params"><span class="built_in">int</span> a, <span class="built_in">int</span> b</span>)</span> =&gt; a - b;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="built_in">int</span> <span class="title">Mul</span>(<span class="params"><span class="built_in">int</span> a, <span class="built_in">int</span> b</span>)</span> =&gt; a * b;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="built_in">int</span> <span class="title">Div</span>(<span class="params"><span class="built_in">int</span> a, <span class="built_in">int</span> b</span>)</span> =&gt; a / b;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 通用计算方法（接收委托作为参数，实现逻辑解耦）</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">static</span> <span class="built_in">int</span> <span class="title">Calculate</span>(<span class="params"><span class="built_in">int</span> a, <span class="built_in">int</span> b, CaculateDelegate calculateFunc</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="comment">// 委托为null时调用会报错，需判空（C# 6+ 可简化为 calculateFunc?.Invoke(a, b)）</span></span><br><span class="line">        <span class="keyword">if</span> (calculateFunc == <span class="literal">null</span>)</span><br><span class="line">            <span class="keyword">throw</span> <span class="keyword">new</span> ArgumentNullException(<span class="keyword">nameof</span>(calculateFunc));</span><br><span class="line">        <span class="keyword">return</span> calculateFunc.Invoke(a, b); <span class="comment">// 调用委托绑定的方法</span></span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="comment">// 3. 创建委托实例并绑定方法（3种写法，效果一致）</span></span><br><span class="line">CaculateDelegate adddele = DelegateStudy.Add; <span class="comment">// 直接绑定静态方法</span></span><br><span class="line"><span class="comment">// 4. 调用委托实例</span></span><br><span class="line"><span class="keyword">var</span> v1 = adddele(<span class="number">10</span>, <span class="number">20</span>);</span><br><span class="line">Console.WriteLine(v1); <span class="comment">// 输出 30</span></span><br><span class="line">CaculateDelegate subdele = <span class="keyword">new</span>(DelegateStudy.Sub); <span class="comment">// 显式实例化</span></span><br><span class="line"><span class="keyword">var</span> v2 = subdele(<span class="number">30</span>, <span class="number">10</span>);</span><br><span class="line">Console.WriteLine(v2); <span class="comment">// 输出 20</span></span><br><span class="line">CaculateDelegate muldele = (a, b) =&gt; a * b; <span class="comment">// 用Lambda表达式绑定（简化）</span></span><br><span class="line"><span class="keyword">var</span> v3 = muldele(<span class="number">4</span>, <span class="number">5</span>);</span><br><span class="line">Console.WriteLine(v3); <span class="comment">// 输出 20</span></span><br><span class="line"></span><br><span class="line"><span class="comment">// 4. 调用通用计算方法，动态传入不同逻辑</span></span><br><span class="line">Console.WriteLine(<span class="string">&quot;3+5=&quot;</span> + DelegateStudy.Calculate(<span class="number">3</span>, <span class="number">5</span>, adddele)); <span class="comment">// 输出 8</span></span><br><span class="line">Console.WriteLine(<span class="string">&quot;10-4=&quot;</span> + DelegateStudy.Calculate(<span class="number">10</span>, <span class="number">4</span>, subdele)); <span class="comment">// 输出 6</span></span><br><span class="line">Console.WriteLine(<span class="string">&quot;6*7=&quot;</span> + DelegateStudy.Calculate(<span class="number">6</span>, <span class="number">7</span>, muldele)); <span class="comment">// 输出 42</span></span><br></pre></td></tr></table></figure>
+</li>
+<li><p><strong>委托的关键特性</strong></p>
+<ul>
+<li><strong>类型安全</strong>：只能绑定与委托签名一致的方法（参数、返回值必须匹配），编译时会校验。</li>
+<li><strong>多播委托</strong>：一个委托可以绑定多个方法（通过 <code>+=</code> 添加，<code>-=</code> 移除），调用时按绑定顺序依次执行。</li>
+</ul>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 5. 多播委托：将多个方法绑定到同一个委托实例上（注意：返回值以最后一个方法为准）</span></span><br><span class="line">CaculateDelegate multiDelegate = DelegateStudy.Add;</span><br><span class="line">multiDelegate += DelegateStudy.Sub;</span><br><span class="line"><span class="keyword">var</span> v4 = multiDelegate(<span class="number">10</span>, <span class="number">20</span>); <span class="comment">// -10</span></span><br><span class="line">Console.WriteLine(v4);</span><br><span class="line">multiDelegate -= DelegateStudy.Sub;</span><br><span class="line">v4 = multiDelegate(<span class="number">10</span>, <span class="number">20</span>); <span class="comment">// 30</span></span><br><span class="line">Console.WriteLine(v4);</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li><strong>支持静态方法和实例方法</strong>：委托可绑定静态方法（如上述示例）或实例方法。</li>
+</ul>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">private</span> <span class="keyword">class</span> <span class="title">Calculator</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="built_in">int</span> <span class="title">Divide</span>(<span class="params"><span class="built_in">int</span> x, <span class="built_in">int</span> y</span>)</span> =&gt; x / y; <span class="comment">// 实例方法</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">Calculator calculator = <span class="keyword">new</span> Calculator();</span><br><span class="line">CaculateDelegate divideDelegate = calculator.Divide; <span class="comment">// 绑定实例方法</span></span><br><span class="line"><span class="keyword">var</span> v5 = divideDelegate(<span class="number">10</span>, <span class="number">2</span>);</span><br><span class="line">Console.WriteLine(v5); <span class="comment">// 输出 5</span></span><br></pre></td></tr></table></figure>
+</li>
+<li><p>委托的类型</p>
+<ul>
+<li>Action</li>
+</ul>
+</li>
+</ol>
+<p> <em><strong>*Action*</strong></em>：代表不返回值的方法。可以接受最多 16 个参数。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"> Action&lt;<span class="built_in">string</span>&gt; printMessage = Console.WriteLine;</span><br><span class="line">printMessage(<span class="string">&quot;Hello&quot;</span>);</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>Func</li>
+</ul>
+<p> <strong>Func</strong>：代表有返回值的方法。最多接受 16 个参数，第一个参数是输入参数，最后一个参数是返回值类型。</p>
+ <figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Func&lt;<span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>&gt; <span class="keyword">add</span> = (x, y) =&gt; x + y;</span><br><span class="line">Console.WriteLine(<span class="keyword">add</span>(<span class="number">3</span>, <span class="number">4</span>));  <span class="comment">// 输出 7</span></span><br></pre></td></tr></table></figure>
+<h1 id="7-3-lambda表达式"><a href="#7-3-lambda表达式" class="headerlink" title="7.3 lambda表达式"></a>7.3 lambda表达式</h1><p>参考：<a target="_blank" rel="noopener" href="https://www.cnblogs.com/TangQF/articles/18646316">C# Lambda 表达式详解 - 我是唐青枫 - 博客园</a></p>
+<p><code>Lambda</code> 表达式是 <code>C#</code> 中简洁表达匿名方法的一种方式，常用于函数式编程风格，例如 <code>LINQ</code>、委托、事件处理等场景。<code>Lambda</code> 表达式的语法紧凑，便于编写和阅读代码。</p>
+<ol>
+<li><p>基础语法：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">(parameter_list) =&gt; expression</span><br></pre></td></tr></table></figure>
+
+<ul>
+<li>参数列表：可以为空：如 <code>()</code>，也可以包含一个或多个参数。</li>
+<li>箭头符号 <code>=&gt;</code>：分隔参数和表达式。</li>
+<li>表达式或代码块：右侧可以是单个表达式，也可以是包含多行代码的代码块。</li>
+</ul>
+</li>
+<li><p>示例</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">Func&lt;<span class="built_in">int</span>, <span class="built_in">int</span>, <span class="built_in">int</span>&gt; multiply = (x, y) =&gt; </span><br><span class="line">&#123;</span><br><span class="line">    Console.WriteLine(<span class="string">$&quot;Multiplying <span class="subst">&#123;x&#125;</span> and <span class="subst">&#123;y&#125;</span>&quot;</span>);</span><br><span class="line">    <span class="keyword">return</span> x * y;</span><br><span class="line">&#125;;</span><br><span class="line">Console.WriteLine(multiply(<span class="number">3</span>, <span class="number">4</span>)); <span class="comment">// 输出 12</span></span><br></pre></td></tr></table></figure>
+</li>
+<li><p>Lambda表达式和委托</p>
+</li>
+<li><p>Lambda表达式和Linq</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 简单的 LINQ 查询</span></span><br><span class="line"><span class="keyword">var</span> numbers = <span class="keyword">new</span> List&lt;<span class="built_in">int</span>&gt; &#123; <span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span>, <span class="number">4</span>, <span class="number">5</span> &#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 筛选出大于 3 的数字</span></span><br><span class="line"><span class="keyword">var</span> result = numbers.Where(x =&gt; x &gt; <span class="number">3</span>);</span><br><span class="line"></span><br><span class="line"><span class="keyword">foreach</span> (<span class="keyword">var</span> num <span class="keyword">in</span> result)</span><br><span class="line">&#123;</span><br><span class="line">    Console.WriteLine(num); <span class="comment">// 输出 4 和 5</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 使用 Select 转换数据</span></span><br><span class="line"><span class="keyword">var</span> numbers = <span class="keyword">new</span> List&lt;<span class="built_in">int</span>&gt; &#123; <span class="number">1</span>, <span class="number">2</span>, <span class="number">3</span> &#125;;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 将每个数字平方</span></span><br><span class="line"><span class="keyword">var</span> squares = numbers.Select(x =&gt; x * x);</span><br><span class="line"></span><br><span class="line"><span class="keyword">foreach</span> (<span class="keyword">var</span> square <span class="keyword">in</span> squares)</span><br><span class="line">&#123;</span><br><span class="line">    Console.WriteLine(square); <span class="comment">// 输出 1, 4, 9</span></span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+</li>
+<li><p>捕获外部变量</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">int</span> multiplier = <span class="number">3</span>;</span><br><span class="line">Func&lt;<span class="built_in">int</span>, <span class="built_in">int</span>&gt; multiply = x =&gt; x * multiplier;</span><br><span class="line"></span><br><span class="line">Console.WriteLine(multiply(<span class="number">10</span>)); <span class="comment">// 输出 30</span></span><br><span class="line"></span><br><span class="line">multiplier = <span class="number">5</span>;</span><br><span class="line">Console.WriteLine(multiply(<span class="number">10</span>)); <span class="comment">// 输出 50</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><code>Lambda</code> 表达式可以捕获定义时的外部变量（称为“闭包”）。 </p>
+<p><strong>闭包</strong>是 “带着外部变量环境一起走的函数”，能记住并操作外部变量，哪怕外部代码已经执行完。</p>
+</blockquote>
+</li>
+<li><p>使用Lambda处理事件</p>
+</li>
+<li><p>结合Task和异步操作</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">Func&lt;<span class="built_in">int</span>, Task&lt;<span class="built_in">int</span>&gt;&gt; asyncOperation = <span class="keyword">async</span> x =&gt;</span><br><span class="line">&#123;</span><br><span class="line">    <span class="keyword">await</span> Task.Delay(<span class="number">1000</span>);</span><br><span class="line">    <span class="keyword">return</span> x * x;</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="keyword">var</span> result = <span class="keyword">await</span> asyncOperation(<span class="number">5</span>);</span><br><span class="line">Console.WriteLine(result); <span class="comment">// 输出 25</span></span><br></pre></td></tr></table></figure></li>
+</ol>
+<h1 id="7-4-事件"><a href="#7-4-事件" class="headerlink" title="7.4 事件"></a>7.4 事件</h1><p>参考：<a target="_blank" rel="noopener" href="https://www.cainiaojc.com/csharp/csharp-event.html">C# 事件（Event） - C#教程 - 菜鸟教程</a></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://www.runoob.com/csharp/csharp-event.html">C# 事件（Event） | 菜鸟教程</a></p>
+<p>事件基于委托，为委托提供了一种发布订阅机制。</p>
+<p><strong>关键点：</strong></p>
+<ul>
+<li><strong>声明委托</strong>：定义事件将使用的委托类型。委托是一个函数签名。</li>
+<li><strong>声明事件</strong>：使用 <code>event</code> 关键字声明一个事件。</li>
+<li><strong>触发事件</strong>：在适当的时候调用事件，通知所有订阅者。</li>
+<li><strong>订阅和取消订阅事件</strong>：其他类可以通过 <code>+=</code> 和 <code>-=</code> 运算符订阅和取消订阅事件。</li>
+</ul>
+<p>例子：</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 声明委托，用于事件处理程序</span></span><br><span class="line"><span class="function"><span class="keyword">public</span> <span class="built_in">delegate</span> <span class="keyword">void</span> <span class="title">NotifyEventHandler</span>(<span class="params"><span class="built_in">object</span> sender, EventArgs e</span>)</span>;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 发布者类</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">ProcessBusinessLogic</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="comment">// 声明事件，使用委托类型</span></span><br><span class="line">    <span class="keyword">public</span> <span class="keyword">event</span> NotifyEventHandler ProcessCompleted;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 触发事件的方法</span></span><br><span class="line">    <span class="function"><span class="keyword">protected</span> <span class="keyword">virtual</span> <span class="keyword">void</span> <span class="title">OnProcessCompleted</span>(<span class="params">EventArgs e</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        <span class="comment">// 如果有订阅者，则触发事件</span></span><br><span class="line">        ProcessCompleted?.Invoke(<span class="keyword">this</span>, e);</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="comment">// 模拟业务逻辑过程并触发事件</span></span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">StartProcess</span>()</span></span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">&quot;Process Started!&quot;</span>);</span><br><span class="line"></span><br><span class="line">        <span class="comment">// 这里可以加入实际的业务逻辑</span></span><br><span class="line"></span><br><span class="line">        <span class="comment">// 业务逻辑完成，触发事件</span></span><br><span class="line">        OnProcessCompleted(EventArgs.Empty);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 订阅者类</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">class</span> <span class="title">EventSubscriber</span></span><br><span class="line">&#123;</span><br><span class="line">    <span class="function"><span class="keyword">public</span> <span class="keyword">void</span> <span class="title">Subscribe</span>(<span class="params">ProcessBusinessLogic process</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        process.ProcessCompleted += Process_ProcessCompleted;</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line">    <span class="function"><span class="keyword">private</span> <span class="keyword">void</span> <span class="title">Process_ProcessCompleted</span>(<span class="params"><span class="built_in">object</span> sender, EventArgs e</span>)</span></span><br><span class="line">    &#123;</span><br><span class="line">        Console.WriteLine(<span class="string">&quot;Process Completed!&quot;</span>);</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line"><span class="comment">// 事件：定义事件发布者和订阅者</span></span><br><span class="line">ProcessBusinessLogic process = <span class="keyword">new</span> ProcessBusinessLogic();</span><br><span class="line">EventSubscriber subscriber = <span class="keyword">new</span> EventSubscriber();</span><br><span class="line"><span class="comment">// 订阅事件</span></span><br><span class="line">subscriber.Subscribe(process);</span><br><span class="line"><span class="comment">// 触发事件</span></span><br><span class="line">process.StartProcess();</span><br><span class="line"></span><br><span class="line"><span class="comment">// 输出</span></span><br><span class="line">Process Started!</span><br><span class="line">Process Completed!</span><br></pre></td></tr></table></figure>
+
+<p><strong>EventHandler</strong></p>
+<p>参考：<a target="_blank" rel="noopener" href="https://blog.csdn.net/wangnaisheng/article/details/152918656">【C#】EventHandler的使用_c# eventhandler-CSDN博客</a></p>
+<p>上面显示的示例可以使用EventHandler委托，而无需声明自定义Notify委托，如下所示。</p>
+<figure class="highlight c#"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment">// 声明事件，使用EventHandler</span></span><br><span class="line"><span class="keyword">public</span> <span class="keyword">event</span> EventHandler ProcessCompleted;</span><br><span class="line"><span class="comment">// ...</span></span><br></pre></td></tr></table></figure>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://kite-sky.github.io">断了线的风筝</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://kite-sky.github.io/2026/12/19/%E7%AC%AC7%E7%AB%A0-%E5%A7%94%E6%89%98%E3%80%81lambda%E8%A1%A8%E8%BE%BE%E5%92%8C%E4%BA%8B%E4%BB%B6/">https://kite-sky.github.io/2026/12/19/%E7%AC%AC7%E7%AB%A0-%E5%A7%94%E6%89%98%E3%80%81lambda%E8%A1%A8%E8%BE%BE%E5%92%8C%E4%BA%8B%E4%BB%B6/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://kite-sky.github.io" target="_blank">断了线的风筝</a>！</span></div></div><div class="tag_share"><div class="post-share"><div class="social-share" data-image="/img/avatar.png" data-sites="facebook,x,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc@1.1.6/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/12/19/%E7%AC%AC8%E7%AB%A0-%E9%9B%86%E5%90%88/" title="第8章-集合"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">第8章-集合</div></div><div class="info-2"><div class="info-item-1">参考：C#.Net筑基-集合知识全解 - 安木夕 - 博客园 8.1 概述略 8.2 集合接口和类型C# 核心集合接口与实现类型对照表    接口分类 接口名称 核心定义 核心特性 典型实现类型    基础可枚举 IEnumerable&lt;T&gt; 提供枚举能力，支持 foreach 遍历 只读、延迟枚举、无索引访问 所有集合类型（List&lt;T&gt;&#x2F;Dictionary&lt;TKey,TValue&gt;&#x2F;HashSet&lt;T&gt; 等）   可集合操作 ICollection&lt;T&gt; 继承 IEnumerable&lt;T&gt;，定义集合的基础操作（增 &#x2F; 删 &#x2F; 计数） 可修改、无索引访问、含元素计数 List&lt;T&gt;&#x2F;HashSet&lt;T&gt;&#x2F;Queue&lt;T&gt;&#x2F;Stack&lt;T&gt;   可索引访问 IList&lt;T&gt; 继承 ICollection&lt;T&gt;，支持索引访问（[]）和指定位置操作 可索引、可排序、有序集...</div></div></div></a><a class="pagination-related" href="/2026/12/19/%E7%AC%AC4%E7%AB%A0-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%BC%96%E7%A8%8B/" title="第4章-面向对象编程"><div class="cover" style="background: var(--default-bg-color)"></div><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">第4章-面向对象编程</div></div><div class="info-2"><div class="info-item-1">4.1 面向对象略📌  面向对象三大特征：封装、继承、多态多态的例子 1234567891011121314151617181920212223242526272829303132333435363738394041424344454647484950515253public class Test &#123;    public static void main(String[] args) &#123;      show(new Cat());  // 以 Cat 对象调用 show 方法      show(new Dog());  // 以 Dog 对象调用 show 方法                      Animal a = new Cat();  // 向上转型        a.eat();               // 调用的是 Cat 的 eat      Cat c = (Cat)a;        // 向下转型        c.work();        // 调用的是 Cat 的 work  &#125;              ...</div></div></div></a></nav><hr class="custom-hr"/><div id="post-comment"><div class="comment-head"><div class="comment-headline"><i class="fas fa-comments fa-fw"></i><span> 评论</span></div></div><div class="comment-wrap"><div><div id="giscus-wrap"></div></div></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/avatar.png" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">断了线的风筝</div><div class="author-info-description">做一只断了线的风筝，不问归处，只渡人间烟火与风月。</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">40</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">10</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">4</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/Kite-sky"><i class="fab fa-github"></i><span>Follow Me</span></a><div class="card-info-social-icons"><a class="social-icon" href="https://github.com/Kite-sky" target="_blank" title="Github"><i class="fab fa-github" style="color: #24292e;"></i></a><a class="social-icon" href="https://space.bilibili.com/432422567" target="_blank" title="Bilibili"><i class="fab fa-bilibili" style="color: #00aeec;"></i></a><a class="social-icon" href="/about/" target="_blank" title="微信公众号"><i class="fab fa-weixin" style="color: #07c160;"></i></a></div></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">欢迎来到断了线的风筝，这里记录技术与生活的点滴 ✨</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#7-1-%E5%BC%95%E7%94%A8%E6%96%B9%E6%B3%95"><span class="toc-text">7.1 引用方法</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#7-2-%E5%A7%94%E6%89%98"><span class="toc-text">7.2 委托</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#7-3-lambda%E8%A1%A8%E8%BE%BE%E5%BC%8F"><span class="toc-text">7.3 lambda表达式</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#7-4-%E4%BA%8B%E4%BB%B6"><span class="toc-text">7.4 事件</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/c#%E5%9F%BA%E7%A1%80%E5%AF%BC%E8%AF%BB/" title="C#基础导读">C#基础导读</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC12%E7%AB%A0-%E5%8F%8D%E5%B0%84%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E5%92%8C%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8/" title="第12章-反射、元数据和源代码生成器">第12章-反射、元数据和源代码生成器</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC10%E7%AB%A0-%E9%94%99%E8%AF%AF%E5%92%8C%E5%BC%82%E5%B8%B8/" title="第10章-错误和异常">第10章-错误和异常</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC14%E7%AB%A0-%E5%BA%93%E3%80%81%E7%A8%8B%E5%BA%8F%E9%9B%86%E3%80%81%E5%8C%85%E5%92%8Cnuget/" title="第14章-库、程序集、包和NuGet">第14章-库、程序集、包和NuGet</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div><div class="aside-list-item no-cover"><div class="content"><a class="title" href="/2026/12/19/%E7%AC%AC11%E7%AB%A0-%E4%BB%BB%E5%8A%A1%E5%92%8C%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B/" title="第11章-任务和异步编程">第11章-任务和异步编程</a><time datetime="2026-12-18T16:00:00.000Z" title="发表于 2026-12-19 00:00:00">2026-12-19</time></div></div></div></div></div></div></main><footer id="footer" style="background-image: url(/img/background.jpg);"><div class="footer-other"><div class="footer-copyright"><span class="copyright">&copy;&nbsp;2025 - 2026 By 断了线的风筝</span><span class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 8.1.2</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.7.1.260810</a></span></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><a id="to_comment" href="#post-comment" title="前往评论"><i class="fas fa-comments"></i></a><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js?v=5.7.1.260810"></script><script src="/js/main.js?v=5.7.1.260810"></script><div class="js-pjax"><script>(() => {
+  const isShuoshuo = GLOBAL_CONFIG_SITE.pageType === 'shuoshuo'
+  const option = {"data-lang":"zh-CN","data-input-position":"top","data-loading":"lazy"}
+
+  const getGiscusTheme = theme => theme === 'dark' ? 'dark' : 'light'
+
+  const createScriptElement = config => {
+    const ele = document.createElement('script')
+    Object.entries(config).forEach(([key, value]) => {
+      ele.setAttribute(key, value)
+    })
+    return ele
+  }
+
+  const loadGiscus = (el = document, key) => {
+    const mappingConfig = isShuoshuo
+      ? { 'data-mapping': 'specific', 'data-term': key }
+      : { 'data-mapping': (option && option['data-mapping']) || 'pathname' }
+
+    const giscusConfig = {
+      src: 'https://giscus.app/client.js',
+      'data-repo': 'Kite-sky/Kite-sky.github.io',
+      'data-repo-id': 'R_kgDOUCyM8A',
+      'data-category-id': 'DIC_kwDOUCyM8M4DMCMN',
+      'data-theme': getGiscusTheme(document.documentElement.getAttribute('data-theme')),
+      'data-reactions-enabled': '1',
+      crossorigin: 'anonymous',
+      async: true,
+      ...option,
+      ...mappingConfig
+    }
+
+    const scriptElement = createScriptElement(giscusConfig)
+
+    el.querySelector('#giscus-wrap').appendChild(scriptElement)
+
+    if (isShuoshuo) {
+      window.shuoshuoComment.destroyGiscus = () => {
+        if (el.children.length) {
+          el.innerHTML = ''
+          el.classList.add('no-comment')
+        }
+      }
+    }
+  }
+
+  const changeGiscusTheme = theme => {
+    const iframe = document.querySelector('#giscus-wrap iframe')
+    if (iframe) {
+      const message = {
+        giscus: {
+          setConfig: {
+            theme: getGiscusTheme(theme)
+          }
+        }
+      }
+      iframe.contentWindow.postMessage(message, 'https://giscus.app')
+    }
+  }
+
+  btf.addGlobalFn('themeChange', changeGiscusTheme, 'giscus')
+
+  if (isShuoshuo) {
+    'Giscus' === 'Giscus'
+      ? window.shuoshuoComment = { loadComment: loadGiscus }
+      : window.loadOtherComment = loadGiscus
+    return
+  }
+
+  if ('Giscus' === 'Giscus' || !false) {
+    if (false) btf.loadComment(document.getElementById('giscus-wrap'), loadGiscus)
+    else loadGiscus()
+  } else {
+    window.loadOtherComment = loadGiscus
+  }
+})()</script></div><script src="https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js"></script><script>L2Dwidget.init({model:{jsonPath:"https://cdn.jsdelivr.net/npm/live2d-widget-model-shizuku@1.0.5/assets/shizuku.model.json",scale:1},display:{position:"right",width:120,height:200,hOffset:20,vOffset:0},mobile:{show:false},react:{opacityDefault:0.8,opacityOnHover:1}});</script><div id="local-search"><div class="search-dialog"><nav class="search-nav"><span class="search-dialog-title">搜索</span><i class="fas fa-spinner fa-pulse" id="loading-status" hidden="hidden"></i><button class="search-close-button"><i class="fas fa-times"></i></button></nav><div class="text-center" id="loading-database"><i class="fas fa-spinner fa-pulse"></i><span>  数据加载中</span></div><div class="local-search-input"><input placeholder="搜索文章" type="text"/></div><hr/><div id="local-search-results"></div><div class="ais-Pagination" id="local-search-pagination" style="display:none;"><ul class="ais-Pagination-list"></ul></div><div id="local-search-stats"></div></div><div id="search-mask"></div><script src="/js/search/local-search.js?v=5.7.1.260810"></script></div></div></body></html>

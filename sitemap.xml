@@ -2,6 +2,303 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E9%99%842-di%E4%B8%AD%E7%9A%84json%E9%85%8D%E7%BD%AE/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E9%99%841-di%E4%B8%AD%E7%9A%84option/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC9%E7%AB%A0-linq/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC8%E7%AB%A0-%E9%9B%86%E5%90%88/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC7%E7%AB%A0-%E5%A7%94%E6%89%98%E3%80%81lambda%E8%A1%A8%E8%BE%BE%E5%92%8C%E4%BA%8B%E4%BB%B6/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC6%E7%AB%A0-%E6%95%B0%E7%BB%84/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC5%E7%AB%A0-%E8%BF%90%E7%AE%97%E7%AC%A6%E5%92%8C%E7%B1%BB%E5%9E%8B%E5%BC%BA%E5%88%B6%E8%BD%AC%E6%8D%A2/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC4%E7%AB%A0-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%BC%96%E7%A8%8B/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC3%E7%AB%A0-%E7%B1%BB%E3%80%81%E8%AE%B0%E5%BD%95%E3%80%81%E7%BB%93%E6%9E%84%E5%92%8C%E5%85%83%E7%BB%84/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC31%E7%AB%A0-%E6%A0%B7%E5%BC%8F%E5%8C%96windows%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC30%E7%AB%A0-%E6%A8%A1%E5%BC%8F%E5%92%8Cxaml%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC2%E7%AB%A0-%E6%A0%B8%E5%BF%83c#/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC29%E7%AB%A0-windows%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC28%E7%AB%A0-signalr/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC27%E7%AB%A0-blazor/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC26%E7%AB%A0-razor%E9%A1%B5%E9%9D%A2%E5%92%8Cmvc/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC25%E7%AB%A0-%E6%9C%8D%E5%8A%A1/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC24%E7%AB%A0-asp.net-core/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC23%E7%AB%A0-%E6%B5%8B%E8%AF%95/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC22%E7%AB%A0-%E6%9C%AC%E5%9C%B0%E5%8C%96/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC21%E7%AB%A0-entity-framework-core/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC20%E7%AB%A0-%E5%AE%89%E5%85%A8%E6%80%A7/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC19%E7%AB%A0-%E7%BD%91%E7%BB%9C/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC18%E7%AB%A0-%E6%96%87%E4%BB%B6%E5%92%8C%E6%B5%81/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC17%E7%AB%A0-%E5%B9%B6%E8%A1%8C%E7%BC%96%E7%A8%8B/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC16%E7%AB%A0-%E8%AF%8A%E6%96%AD%E5%92%8C%E6%8C%87%E6%A0%87/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC15%E7%AB%A0-%E4%BE%9D%E8%B5%96%E6%B3%A8%E5%85%A5%E5%92%8C%E9%85%8D%E7%BD%AE/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC14%E7%AB%A0-%E5%BA%93%E3%80%81%E7%A8%8B%E5%BA%8F%E9%9B%86%E3%80%81%E5%8C%85%E5%92%8Cnuget/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC13%E7%AB%A0-%E6%89%98%E7%AE%A1%E5%92%8C%E9%9D%9E%E6%89%98%E7%AE%A1%E5%86%85%E5%AD%98/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC12%E7%AB%A0-%E5%8F%8D%E5%B0%84%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E5%92%8C%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC11%E7%AB%A0-%E4%BB%BB%E5%8A%A1%E5%92%8C%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC10%E7%AB%A0-%E9%94%99%E8%AF%AF%E5%92%8C%E5%BC%82%E5%B8%B8/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/c#%E5%9F%BA%E7%A1%80%E5%AF%BC%E8%AF%BB/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://kite-sky.github.io/link/index.html</loc>
     
     <lastmod>2026-11-27</lastmod>
@@ -103,7 +400,7 @@
 
   <url>
     <loc>https://kite-sky.github.io/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>daily</changefreq>
     <priority>1.0</priority>
   </url>
@@ -111,70 +408,70 @@
   
   <url>
     <loc>https://kite-sky.github.io/tags/OSI%E5%8F%82%E8%80%83%E6%A8%A1%E5%9E%8B/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://kite-sky.github.io/tags/TCP%E5%92%8CUDP%E5%8D%8F%E8%AE%AE/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://kite-sky.github.io/tags/%E6%9D%82%E8%B0%88/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://kite-sky.github.io/tags/Socket%E7%BC%96%E7%A8%8B/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://kite-sky.github.io/tags/WPF/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://kite-sky.github.io/tags/Prism/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://kite-sky.github.io/tags/MVVM/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://kite-sky.github.io/tags/Task/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://kite-sky.github.io/tags/Parallel/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://kite-sky.github.io/tags/RS232%E5%92%8CRE485%E4%B8%B2%E5%8F%A3%E9%80%9A%E4%BF%A1/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
@@ -183,28 +480,28 @@
   
   <url>
     <loc>https://kite-sky.github.io/categories/%E9%80%9A%E4%BF%A1%E6%B1%87%E6%80%BB/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://kite-sky.github.io/categories/%E6%9D%82%E8%B0%88/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://kite-sky.github.io/categories/WPF/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
     <loc>https://kite-sky.github.io/categories/C-%E5%9F%BA%E7%A1%80/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
