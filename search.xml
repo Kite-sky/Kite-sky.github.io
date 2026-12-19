@@ -582,6 +582,9 @@
 <li><a href="/2026/12/19/%E9%99%841-di%E4%B8%AD%E7%9A%84option/">附1-DI中的option</a></li>
 <li><a href="/2026/12/19/%E9%99%842-di%E4%B8%AD%E7%9A%84json%E9%85%8D%E7%BD%AE/">附2-DI中的json配置</a></li>
 </ul>
+<h2 id="专题文章"><a href="#专题文章" class="headerlink" title="专题文章"></a>专题文章</h2><ul>
+<li><a href="/2026/10/10/%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B/">异步编程</a>（async&#x2F;await、Task 用法、并行与控制流）</li>
+</ul>
 ]]></content>
       <categories>
         <category>C#基础</category>
