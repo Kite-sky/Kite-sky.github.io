@@ -548,6 +548,40 @@
     <url>/2026/12/19/csharp%E5%9F%BA%E7%A1%80%E5%AF%BC%E8%AF%BB/</url>
     <content><![CDATA[<p>工作中觉得编程基础不牢固，一些基础原理知其然不知其所以然，伴随着AI的兴起对自己以后的焦虑。故重新整理里这C#这一系列的博客。同时编程语言各有差异，但基础原理万变不离其宗。这里巩固下基础方便更好的学习新的编程语言。</p>
 <p>这里参考《C#高级编程（第12版）》进行整理的，同时秉着有好博客多多引用。避免重复工作的同时，节省大量的时间。这一系列还有好多没有整理完成，后面的内容会在后续工作中接触后慢慢补齐的。</p>
+<h2 id="系列目录"><a href="#系列目录" class="headerlink" title="系列目录"></a>系列目录</h2><ul>
+<li><a href="/2026/12/19/%E7%AC%AC2%E7%AB%A0-%E6%A0%B8%E5%BF%83csharp/">第2章-核心C#</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC3%E7%AB%A0-%E7%B1%BB%E3%80%81%E8%AE%B0%E5%BD%95%E3%80%81%E7%BB%93%E6%9E%84%E5%92%8C%E5%85%83%E7%BB%84/">第3章-类、记录、结构和元组</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC4%E7%AB%A0-%E9%9D%A2%E5%90%91%E5%AF%B9%E8%B1%A1%E7%BC%96%E7%A8%8B/">第4章-面向对象编程</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC5%E7%AB%A0-%E8%BF%90%E7%AE%97%E7%AC%A6%E5%92%8C%E7%B1%BB%E5%9E%8B%E5%BC%BA%E5%88%B6%E8%BD%AC%E6%8D%A2/">第5章-运算符和类型强制转换</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC6%E7%AB%A0-%E6%95%B0%E7%BB%84/">第6章-数组</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC7%E7%AB%A0-%E5%A7%94%E6%89%98%E3%80%81lambda%E8%A1%A8%E8%BE%BE%E5%92%8C%E4%BA%8B%E4%BB%B6/">第7章-委托、lambda表达和事件</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC8%E7%AB%A0-%E9%9B%86%E5%90%88/">第8章-集合</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC9%E7%AB%A0-linq/">第9章-LINQ</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC10%E7%AB%A0-%E9%94%99%E8%AF%AF%E5%92%8C%E5%BC%82%E5%B8%B8/">第10章-错误和异常</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC11%E7%AB%A0-%E4%BB%BB%E5%8A%A1%E5%92%8C%E5%BC%82%E6%AD%A5%E7%BC%96%E7%A8%8B/">第11章-任务和异步编程</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC12%E7%AB%A0-%E5%8F%8D%E5%B0%84%E3%80%81%E5%85%83%E6%95%B0%E6%8D%AE%E5%92%8C%E6%BA%90%E4%BB%A3%E7%A0%81%E7%94%9F%E6%88%90%E5%99%A8/">第12章-反射、元数据和源代码生成器</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC13%E7%AB%A0-%E6%89%98%E7%AE%A1%E5%92%8C%E9%9D%9E%E6%89%98%E7%AE%A1%E5%86%85%E5%AD%98/">第13章-托管和非托管内存</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC14%E7%AB%A0-%E5%BA%93%E3%80%81%E7%A8%8B%E5%BA%8F%E9%9B%86%E3%80%81%E5%8C%85%E5%92%8Cnuget/">第14章-库、程序集、包和NuGet</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC15%E7%AB%A0-%E4%BE%9D%E8%B5%96%E6%B3%A8%E5%85%A5%E5%92%8C%E9%85%8D%E7%BD%AE/">第15章-依赖注入和配置</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC16%E7%AB%A0-%E8%AF%8A%E6%96%AD%E5%92%8C%E6%8C%87%E6%A0%87/">第16章-诊断和指标</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC17%E7%AB%A0-%E5%B9%B6%E8%A1%8C%E7%BC%96%E7%A8%8B/">第17章-并行编程</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC18%E7%AB%A0-%E6%96%87%E4%BB%B6%E5%92%8C%E6%B5%81/">第18章-文件和流</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC19%E7%AB%A0-%E7%BD%91%E7%BB%9C/">第19章-网络</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC20%E7%AB%A0-%E5%AE%89%E5%85%A8%E6%80%A7/">第20章-安全性</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC21%E7%AB%A0-entity-framework-core/">第21章-Entity Framework Core</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC22%E7%AB%A0-%E6%9C%AC%E5%9C%B0%E5%8C%96/">第22章-本地化</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC23%E7%AB%A0-%E6%B5%8B%E8%AF%95/">第23章-测试</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC24%E7%AB%A0-asp.net-core/">第24章-ASP.NET Core</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC25%E7%AB%A0-%E6%9C%8D%E5%8A%A1/">第25章-服务</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC26%E7%AB%A0-razor%E9%A1%B5%E9%9D%A2%E5%92%8Cmvc/">第26章-Razor页面和MVC</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC27%E7%AB%A0-blazor/">第27章-Blazor</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC28%E7%AB%A0-signalr/">第28章-SignalR</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC29%E7%AB%A0-windows%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F/">第29章-Windows应用程序</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC30%E7%AB%A0-%E6%A8%A1%E5%BC%8F%E5%92%8Cxaml%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F/">第30章-模式和XAML应用程序</a></li>
+<li><a href="/2026/12/19/%E7%AC%AC31%E7%AB%A0-%E6%A0%B7%E5%BC%8F%E5%8C%96windows%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F/">第31章-样式化Windows应用程序</a></li>
+<li><a href="/2026/12/19/%E9%99%841-di%E4%B8%AD%E7%9A%84option/">附1-DI中的option</a></li>
+<li><a href="/2026/12/19/%E9%99%842-di%E4%B8%AD%E7%9A%84json%E9%85%8D%E7%BD%AE/">附2-DI中的json配置</a></li>
+</ul>
 ]]></content>
       <categories>
         <category>C#基础</category>
