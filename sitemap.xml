@@ -2,6 +2,24 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   
   <url>
+    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC2%E7%AB%A0-%E6%A0%B8%E5%BF%83csharp/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
+    <loc>https://kite-sky.github.io/2026/12/19/csharp%E5%9F%BA%E7%A1%80%E5%AF%BC%E8%AF%BB/</loc>
+    
+    <lastmod>2026-12-19</lastmod>
+    
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  
+  <url>
     <loc>https://kite-sky.github.io/2026/12/19/%E9%99%842-di%E4%B8%AD%E7%9A%84json%E9%85%8D%E7%BD%AE/</loc>
     
     <lastmod>2026-12-19</lastmod>
@@ -93,15 +111,6 @@
   
   <url>
     <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC30%E7%AB%A0-%E6%A8%A1%E5%BC%8F%E5%92%8Cxaml%E5%BA%94%E7%94%A8%E7%A8%8B%E5%BA%8F/</loc>
-    
-    <lastmod>2026-12-19</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
-    <loc>https://kite-sky.github.io/2026/12/19/%E7%AC%AC2%E7%AB%A0-%E6%A0%B8%E5%BF%83c/</loc>
     
     <lastmod>2026-12-19</lastmod>
     
@@ -290,15 +299,6 @@
   </url>
   
   <url>
-    <loc>https://kite-sky.github.io/2026/12/19/c%E5%9F%BA%E7%A1%80%E5%AF%BC%E8%AF%BB/</loc>
-    
-    <lastmod>2026-12-19</lastmod>
-    
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
-  
-  <url>
     <loc>https://kite-sky.github.io/link/index.html</loc>
     
     <lastmod>2026-11-27</lastmod>
@@ -414,14 +414,14 @@
   </url>
   
   <url>
-    <loc>https://kite-sky.github.io/tags/Socket%E7%BC%96%E7%A8%8B/</loc>
+    <loc>https://kite-sky.github.io/tags/TCP%E5%92%8CUDP%E5%8D%8F%E8%AE%AE/</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
   </url>
   
   <url>
-    <loc>https://kite-sky.github.io/tags/TCP%E5%92%8CUDP%E5%8D%8F%E8%AE%AE/</loc>
+    <loc>https://kite-sky.github.io/tags/Socket%E7%BC%96%E7%A8%8B/</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.2</priority>
